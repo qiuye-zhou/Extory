@@ -131,6 +131,10 @@ dist
 # pnpm
 .pnpm-store
 
+# 浏览器扩展构建产物
+extension/
+extension.*
+
 # yarn v3
 .pnp.*
 .yarn/*

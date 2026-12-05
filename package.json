@@ -1,0 +1,20 @@
+{
+  "name": "extory",
+  "private": true,
+  "version": "0.0.0",
+  "description": "浏览器插件 monorepo：一套代码，既可独立构建也可合并构建多个浏览器扩展",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "dev": "pnpm -r --parallel --filter './extensions/*' --filter './apps/*' run dev",
+    "typecheck": "pnpm -r run typecheck"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2",
+    "typescript": "~5.9.3"
+  }
+}
