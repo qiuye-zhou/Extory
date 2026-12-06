@@ -1,0 +1,173 @@
+﻿<script setup lang="ts">
+import {
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+  watch,
+  defineAsyncComponent,
+} from 'vue'
+
+import TabBar from './components/TabBar.vue'
+import logoMark from '@/assets/logo-mark.svg'
+
+// 各功能标签页（懒加载）
+const tabs = [
+  {
+    id: 'base64',
+    label: 'Base64',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/Base64Tab.vue'),
+    ),
+  },
+  {
+    id: 'url',
+    label: 'URL',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/UrlTab.vue'),
+    ),
+  },
+  {
+    id: 'unicode',
+    label: 'Unicode',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/UnicodeTab.vue'),
+    ),
+  },
+  {
+    id: 'html',
+    label: 'HTML 实体',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/HtmlEntityTab.vue'),
+    ),
+  },
+  {
+    id: 'hex',
+    label: 'Hex',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/HexTab.vue'),
+    ),
+  },
+  {
+    id: 'jwt',
+    label: 'JWT 解析',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/JwtTab.vue'),
+    ),
+  },
+  {
+    id: 'time',
+    label: '时间戳',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/TimeTab.vue'),
+    ),
+  },
+  {
+    id: 'hash',
+    label: 'Hash 加密',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/HashTab.vue'),
+    ),
+  },
+  {
+    id: 'radix',
+    label: '进制转换',
+    component: defineAsyncComponent(
+      () => import('./components/tabs/RadixTab.vue'),
+    ),
+  },
+]
+
+// 当前激活的标签
+const savedTab = localStorage.getItem('codetool:tab') || 'base64'
+const activeId = ref(tabs.some((t) => t.id === savedTab) ? savedTab : 'base64')
+
+const current = computed(
+  () => tabs.find((t) => t.id === activeId.value) ?? tabs[0]!,
+)
+
+function selectTab(id: string) {
+  activeId.value = id
+}
+
+watch(activeId, (val) => localStorage.setItem('codetool:tab', val))
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
+
+// 全局快捷键：Alt+1..9 切换标签
+function onKeydown(e: KeyboardEvent) {
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    const idx = parseInt(e.key, 10)
+    if (idx >= 1 && idx <= tabs.length) {
+      e.preventDefault()
+      const targetTab = tabs[idx - 1]!
+      selectTab(targetTab.id)
+      return
+    }
+  }
+}
+</script>
+
+<template>
+  <div class="h-full flex flex-col bg-neutral-100 text-neutral-900">
+    <!-- 顶栏 -->
+    <header
+      class="flex h-14 shrink-0 items-center gap-3 px-4 border-b border-neutral-200 bg-white"
+    >
+      <div class="flex items-center gap-2">
+        <img :src="logoMark" alt="CodeTool" class="h-8 w-8 shrink-0" />
+        <div class="flex flex-col leading-none">
+          <span class="text-sm font-semibold">CodeTool</span>
+          <span class="text-[11px] text-neutral-400 mt-0.5">编码工具面板</span>
+        </div>
+      </div>
+      <div class="flex-1" />
+    </header>
+
+    <!-- 标签栏 -->
+    <TabBar
+      :tabs="tabs.map((t) => ({ id: t.id, label: t.label }))"
+      :active-id="activeId"
+      @select="selectTab"
+    />
+
+    <!-- 内容区 -->
+    <main class="flex-1 min-h-0 overflow-hidden">
+      <Transition name="fade" mode="out-in">
+        <component :is="current.component" :key="current.id" />
+      </Transition>
+    </main>
+
+    <!-- 底栏快捷键提示 -->
+    <footer
+      class="shrink-0 px-3 h-7 text-[11px] text-neutral-400 flex items-center gap-3 border-t border-neutral-200 bg-white"
+    >
+      <span><kbd>Alt+1~9</kbd> 切换标签</span>
+      <span class="hidden md:inline"
+        ><kbd>Ctrl+Enter</kbd> 编码 · <kbd>Ctrl+Shift+Enter</kbd> 解码</span
+      >
+      <span class="hidden md:inline"
+        ><kbd>Ctrl+Shift+S</kbd> 交换 · <kbd>Ctrl+Shift+C</kbd> 复制 ·
+        <kbd>Ctrl+Shift+L</kbd> 清空</span
+      >
+      <span class="flex-1 text-right">{{ current.label }}</span>
+    </footer>
+  </div>
+</template>
+
+<style scoped>
+kbd {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(212, 212, 212, 0.4);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  line-height: 16px;
+}
+</style>
