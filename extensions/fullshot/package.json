@@ -44,6 +44,7 @@
     "build": "cross-env NODE_ENV=production run-s clear build:web build:prepare",
     "build:prepare": "esno scripts/prepare.ts",
     "build:web": "vite build",
+    "dev": "cross-env NODE_ENV=development run-s clear build:web build:prepare",
     "clear": "rimraf --glob extension/dist extension/manifest.json extension.*",
     "lint": "eslint --fix .",
     "preview": "vite preview",
