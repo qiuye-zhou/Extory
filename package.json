@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "description": "浏览器插件 monorepo：一套代码，既可独立构建也可合并构建多个浏览器扩展",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=20"

@@ -4,7 +4,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "集成整页截图转 PDF、编码工具面板与自定义新标签页的一体化浏览器扩展",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=20"

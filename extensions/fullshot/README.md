@@ -13,7 +13,7 @@
   <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42b883" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178c6" />
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff" />
-  <img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-171717" />
+  <img alt="License" src="https://img.shields.io/badge/License-Apache--2.0-171717" />
 </p>
 
 ## 功能特性
@@ -197,4 +197,4 @@ Vue 3 · TypeScript · Vite · Pinia · Tailwind CSS 4 · webextension-polyfill 
 
 ## 许可证
 
-[GPL-3.0](LICENSE)
+[Apache-2.0](LICENSE)

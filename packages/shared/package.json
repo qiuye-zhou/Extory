@@ -2,6 +2,7 @@
   "name": "@extory/shared",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Extory 公共代码：运行时工具（storage/messaging）与构建工具（manifest 生成/合并、prepare 流程）",
   "type": "module",
   "exports": {

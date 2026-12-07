@@ -3,6 +3,7 @@
   "displayName": "qiuyetab",
   "private": true,
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "description": "秋叶Tab - 一个简洁的新标签页浏览器扩展",
   "type": "module",
   "scripts": {
