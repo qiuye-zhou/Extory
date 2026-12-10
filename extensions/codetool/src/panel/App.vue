@@ -9,7 +9,7 @@ import {
 } from 'vue'
 
 import TabBar from './components/TabBar.vue'
-import logoMark from '@/assets/logo-mark.svg'
+import logoMark from '@/assets/logo-mark.png'
 
 // 各功能标签页（懒加载）
 const tabs = [

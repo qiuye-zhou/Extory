@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import logoMark from '@/assets/logo-mark.svg'
+import logoMark from '@/assets/logo-mark.png'
 import { useGlobalStore } from './store/modules/global'
 
 interface StoredError {

@@ -24,7 +24,7 @@ import {
   type CaptureTile,
 } from '@/utils/capture'
 import { buildPdf, type PdfImagePage } from '@/utils/pdf'
-import logoMark from '@/assets/logo-mark.svg'
+import logoMark from '@/assets/logo-mark.png'
 
 interface LoadedTile {
   bitmap: ImageBitmap
