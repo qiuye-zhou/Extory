@@ -71,5 +71,14 @@ async function assemble(): Promise<void> {
   log('PRE', 'assembled feature packages into extension directory')
 }
 
+/** 复制聚合应用自身的品牌图标（public/* → extension/assets/） */
+async function copyAppAssets(): Promise<void> {
+  const publicDir = ctx.r('public')
+  if (!(await fs.pathExists(publicDir))) return
+  await fs.copy(publicDir, ctx.r('extension/assets'), { overwrite: true })
+  log('PRE', 'copied app assets to extension directory')
+}
+
 await assemble()
+await copyAppAssets()
 await writeManifest(ctx, getManifest)

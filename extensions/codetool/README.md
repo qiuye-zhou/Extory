@@ -32,9 +32,10 @@
 codetool/
 ├─ extension/              # 插件加载目录（构建产物）
 ├─ public/
-│  └─ logo.png             # 128×128 扩展图标（由脚本生成）
+│  ├─ logo-16.png          # 16×16 工具栏图标
+│  ├─ logo-48.png          # 48×48 扩展管理页图标
+│  └─ logo-128.png         # 128×128 商店图标
 ├─ scripts/
-│  ├─ gen-icon.mjs         # 图标生成：蓝色渐变 + </> 字形
 │  ├─ prepare.ts           # 构建后处理：占位 HTML、复制静态资源、写入 manifest
 │  ├─ manifest.ts          # Manifest V3 输出逻辑
 │  └─ utils.ts             # 路径、端口、DEV 判定、日志工具

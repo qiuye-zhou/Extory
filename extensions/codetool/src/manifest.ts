@@ -13,13 +13,17 @@ export async function getManifest() {
     version: pkg.version,
     description: pkg.description,
     action: {
-      default_icon: './assets/logo.png',
+      default_icon: {
+        16: './assets/logo-16.png',
+        48: './assets/logo-48.png',
+        128: './assets/logo-128.png',
+      },
       default_title: '打开编码工具面板',
     },
     icons: {
-      16: './assets/logo.png',
-      48: './assets/logo.png',
-      128: './assets/logo.png',
+      16: './assets/logo-16.png',
+      48: './assets/logo-48.png',
+      128: './assets/logo-128.png',
     },
     permissions: ['contextMenus', 'storage'],
     background: {

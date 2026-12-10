@@ -7,9 +7,19 @@
     stroke-linecap="round"
     stroke-linejoin="round"
   >
-    <path d="M16.5 21v23" />
-    <path d="M16.5 21h10" />
-    <path d="M16.5 32.5h8" />
-    <path d="M46.5 21H40a4.5 4.5 0 0 0-4.5 4.5v2a4.5 4.5 0 0 0 4.5 4.5h3a4.5 4.5 0 0 1 4.5 4.5v3a4.5 4.5 0 0 1-4.5 4.5h-8" />
+    <path d="M17 25v-4a4 4 0 0 1 4-4h4" />
+    <path d="M39 17h4a4 4 0 0 1 4 4v4" />
+    <path d="M47 39v4a4 4 0 0 1-4 4h-4" />
+    <path d="M25 47h-4a4 4 0 0 1-4-4v-4" />
+  </g>
+  <g
+    fill="none"
+    stroke="#fbbf24"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M32 23v15" />
+    <path d="M26 32.5 32 38.5 38 32.5" />
   </g>
 </svg>

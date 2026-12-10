@@ -13,16 +13,20 @@ export async function getManifest() {
     version: pkg.version,
     description: pkg.description,
     action: {
-      default_icon: './assets/logo.png',
+      default_icon: {
+        16: './assets/logo-16.png',
+        48: './assets/logo-48.png',
+        128: './assets/logo-128.png',
+      },
       default_popup: './dist/popup/index.html',
     },
     chrome_url_overrides: {
       newtab: './dist/newtab/index.html',
     },
     icons: {
-      16: './assets/logo.png',
-      48: './assets/logo.png',
-      128: './assets/logo.png',
+      16: './assets/logo-16.png',
+      48: './assets/logo-48.png',
+      128: './assets/logo-128.png',
     },
     permissions: ['tabs', 'storage', 'activeTab'],
     // 不使用 host_permissions：activeTab 权限已足够打开新标签页

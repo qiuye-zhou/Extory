@@ -18,17 +18,17 @@ export async function getManifest(): Promise<Manifest.WebExtensionManifest> {
     description: pkg.description,
     action: {
       default_icon: {
-        16: './assets/fullshot/logo-16.png',
-        48: './assets/fullshot/logo-48.png',
-        128: './assets/fullshot/logo-128.png',
+        16: './assets/logo-16.png',
+        48: './assets/logo-48.png',
+        128: './assets/logo-128.png',
       },
       default_popup: './dist/popup/index.html',
       default_title: 'Extory 工具箱',
     },
     icons: {
-      16: './assets/fullshot/logo-16.png',
-      48: './assets/fullshot/logo-48.png',
-      128: './assets/fullshot/logo-128.png',
+      16: './assets/logo-16.png',
+      48: './assets/logo-48.png',
+      128: './assets/logo-128.png',
     },
     background: {
       service_worker: './dist/background/index.js',
