@@ -1,7 +1,17 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* 深色模式下给 body 一个深色底，避免初始化时白屏闪烁 */
+html.dark body {
+  background-color: #171717;
 }
 
 html,
@@ -48,10 +58,23 @@ body {
   background: rgba(163, 163, 163, 0.8);
 }
 
+/* 深色模式滚动条 */
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(82, 82, 82, 0.6);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(115, 115, 115, 0.8);
+}
+
 /* Firefox 滚动条样式 */
 * {
   scrollbar-width: thin;
   scrollbar-color: #d4d4d4 transparent;
+}
+
+.dark * {
+  scrollbar-color: #525252 #171717;
 }
 
 /* textarea 不显示调整柄，避免破坏布局 */

@@ -13,9 +13,9 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
 
 <template>
   <figure
-    class="group overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition hover:-tranneutral-y-0.5 hover:border-neutral-300 hover:shadow-md"
+    class="group overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800 shadow-sm transition hover:-tranneutral-y-0.5 hover:border-neutral-300 dark:hover:border-neutral-700 hover:shadow-md"
   >
-    <div class="relative bg-neutral-50 p-2">
+    <div class="relative bg-neutral-50 dark:bg-neutral-900 p-2">
       <img
         v-if="preview"
         :src="preview"
@@ -24,7 +24,7 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
       />
       <div
         v-else
-        class="aspect-[210/297] animate-pulse rounded-md bg-neutral-200"
+        class="aspect-[210/297] animate-pulse rounded-md bg-neutral-200 dark:bg-neutral-700"
       />
 
       <span
@@ -36,16 +36,16 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
     </div>
 
     <figcaption
-      class="flex items-center justify-between border-t border-neutral-100 px-3 py-2"
+      class="flex items-center justify-between border-t border-neutral-100 dark:border-neutral-700 px-3 py-2"
     >
-      <span class="text-xs text-neutral-500">
+      <span class="text-xs text-neutral-500 dark:text-neutral-400">
         第 {{ index }} / {{ total }} 页
       </span>
       <div class="flex items-center gap-1">
         <button
           type="button"
           title="旋转 90°"
-          class="flex h-6 w-6 items-center justify-center rounded-md text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-neutral-400 dark:text-neutral-500 transition hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-300"
           @click="emit('rotate')"
         >
           <svg
@@ -64,7 +64,7 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
         <button
           type="button"
           title="删除此页"
-          class="flex h-6 w-6 items-center justify-center rounded-md text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-neutral-400 dark:text-neutral-500 transition hover:bg-neutral-100 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-neutral-100"
           @click="emit('remove')"
         >
           <svg

@@ -88,7 +88,7 @@ function onKeydown(e: KeyboardEvent) {
       <!-- 输入区 -->
       <div class="flex flex-col min-h-0">
         <div
-          class="flex items-center justify-between mb-1 text-xs text-neutral-500"
+          class="flex items-center justify-between mb-1 text-xs text-neutral-500 dark:text-neutral-400"
         >
           <span>输入 Input</span>
           <span class="text-[10px]">{{ input.length }} 字符</span>
@@ -97,7 +97,7 @@ function onKeydown(e: KeyboardEvent) {
           v-model="input"
           :placeholder="inputPlaceholder"
           spellcheck="false"
-          class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 bg-white p-3 text-sm font-mono-code outline-none focus:border-neutral-900 transition"
+          class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
         />
       </div>
 
@@ -106,14 +106,14 @@ function onKeydown(e: KeyboardEvent) {
         class="flex md:flex-col items-center justify-center gap-2 md:py-6 md:px-1"
       >
         <div
-          class="flex md:flex-col items-center gap-1 p-1 rounded-lg bg-neutral-100"
+          class="flex md:flex-col items-center gap-1 p-1 rounded-lg bg-neutral-100 dark:bg-neutral-800"
         >
           <button
             class="px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer"
             :class="
               mode === 'encode'
-                ? 'bg-white text-neutral-900 shadow-sm'
-                : 'text-neutral-500 hover:text-neutral-700'
+                ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-sm'
+                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300'
             "
             :title="encodeLabel || '编码 (Ctrl+Enter)'"
             @click="setMode('encode')"
@@ -124,8 +124,8 @@ function onKeydown(e: KeyboardEvent) {
             class="px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer"
             :class="
               mode === 'decode'
-                ? 'bg-white text-neutral-900 shadow-sm'
-                : 'text-neutral-500 hover:text-neutral-700'
+                ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-sm'
+                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300'
             "
             :title="decodeLabel || '解码 (Ctrl+Shift+Enter)'"
             @click="setMode('decode')"
@@ -135,7 +135,7 @@ function onKeydown(e: KeyboardEvent) {
         </div>
 
         <button
-          class="p-2 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 transition cursor-pointer"
+          class="p-2 rounded-md text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
           title="交换输入输出 (Ctrl+Shift+S)"
           @click="swap"
         >
@@ -157,8 +157,8 @@ function onKeydown(e: KeyboardEvent) {
         </button>
 
         <button
-          class="p-2 rounded-md hover:bg-neutral-100 transition cursor-pointer"
-          :class="copied ? 'text-neutral-900' : 'text-neutral-400'"
+          class="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
+          :class="copied ? 'text-neutral-900 dark:text-neutral-100' : 'text-neutral-400 dark:text-neutral-500'"
           title="复制输出 (Ctrl+Shift+C)"
           @click="copyOutput"
         >
@@ -192,7 +192,7 @@ function onKeydown(e: KeyboardEvent) {
         </button>
 
         <button
-          class="p-2 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 transition cursor-pointer"
+          class="p-2 rounded-md text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
           title="清空 (Ctrl+Shift+L)"
           @click="clearAll"
         >
@@ -217,7 +217,7 @@ function onKeydown(e: KeyboardEvent) {
       <!-- 输出区 -->
       <div class="flex flex-col min-h-0">
         <div
-          class="flex items-center justify-between mb-1 text-xs text-neutral-500"
+          class="flex items-center justify-between mb-1 text-xs text-neutral-500 dark:text-neutral-400"
         >
           <span>输出 Output</span>
           <span class="text-[10px]">{{ result.out.length }} 字符</span>
@@ -227,11 +227,11 @@ function onKeydown(e: KeyboardEvent) {
           :placeholder="outputPlaceholder"
           readonly
           spellcheck="false"
-          class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 transition"
+          class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
         />
         <div
           v-if="result.err"
-          class="mt-1 rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-900 flex items-center gap-1.5"
+          class="mt-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

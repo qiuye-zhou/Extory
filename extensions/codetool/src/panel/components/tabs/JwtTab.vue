@@ -43,11 +43,11 @@ async function copy(text: string, e?: MouseEvent) {
     <!-- 输入区 -->
     <div class="flex flex-col gap-1">
       <div
-        class="flex items-center justify-between text-xs text-neutral-500"
+        class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
       >
         <span>JWT Token</span>
         <button
-          class="text-neutral-400 hover:text-neutral-900 transition"
+          class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
           @click="token = SAMPLE"
         >
           填入示例
@@ -57,13 +57,13 @@ async function copy(text: string, e?: MouseEvent) {
         v-model="token"
         spellcheck="false"
         placeholder="粘贴 JWT（形如 xxxxx.yyyyy.zzzzz）..."
-        class="w-full h-20 rounded-lg border border-neutral-200 bg-white p-3 text-sm font-mono-code outline-none focus:border-neutral-900 transition"
+        class="w-full h-20 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
       />
     </div>
 
     <div
       v-if="decoded.error"
-      class="rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-900 flex items-center gap-1.5"
+      class="rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -86,56 +86,56 @@ async function copy(text: string, e?: MouseEvent) {
     >
       <!-- Header -->
       <section
-        class="flex flex-col min-h-0 rounded-lg border border-neutral-200 bg-white overflow-hidden"
+        class="flex flex-col min-h-0 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden"
       >
         <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50"
+          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
         >
           <span>Header</span>
           <button
-            class="text-neutral-400 hover:text-neutral-900 transition"
+            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
             @click="(e) => copy(decoded.data!.header.json, e)"
           >
             复制
           </button>
         </div>
         <pre
-          class="flex-1 overflow-auto p-3 text-xs font-mono-code text-neutral-700"
+          class="flex-1 overflow-auto p-3 text-xs font-mono-code text-neutral-700 dark:text-neutral-300"
           >{{ decoded.data.header.json || decoded.data.header.error }}</pre
         >
       </section>
 
       <!-- Payload -->
       <section
-        class="flex flex-col min-h-0 rounded-lg border border-neutral-200 bg-white overflow-hidden"
+        class="flex flex-col min-h-0 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden"
       >
         <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50"
+          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
         >
           <span>Payload</span>
           <button
-            class="text-neutral-400 hover:text-neutral-900 transition"
+            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
             @click="(e) => copy(decoded.data!.payload.json, e)"
           >
             复制
           </button>
         </div>
         <pre
-          class="flex-1 overflow-auto p-3 text-xs font-mono-code text-neutral-700"
+          class="flex-1 overflow-auto p-3 text-xs font-mono-code text-neutral-700 dark:text-neutral-300"
           >{{ decoded.data.payload.json || decoded.data.payload.error }}</pre
         >
       </section>
 
       <!-- Signature + 状态 -->
       <section
-        class="lg:col-span-2 rounded-lg border border-neutral-200 bg-white overflow-hidden"
+        class="lg:col-span-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden"
       >
         <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50"
+          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
         >
           <span>Signature（Hex）</span>
           <button
-            class="text-neutral-400 hover:text-neutral-900 transition"
+            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
             @click="(e) => copy(decoded.data!.signature, e)"
           >
             复制
@@ -145,7 +145,7 @@ async function copy(text: string, e?: MouseEvent) {
           class="px-3 py-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs"
         >
           <code
-            class="font-mono-code text-neutral-700 break-all"
+            class="font-mono-code text-neutral-700 dark:text-neutral-300 break-all"
           >
             {{ decoded.data.signature || '（无签名段）' }}
           </code>
@@ -154,8 +154,8 @@ async function copy(text: string, e?: MouseEvent) {
             class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px]"
             :class="
               expiry.status.startsWith('已过期')
-                ? 'bg-neutral-900 text-white'
-                : 'bg-neutral-100 text-neutral-500'
+                ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
+                : 'bg-neutral-100 dark:bg-neutral-700 text-neutral-500 dark:text-neutral-300'
             "
           >
             {{ expiry.status }}
@@ -166,7 +166,7 @@ async function copy(text: string, e?: MouseEvent) {
 
     <div
       v-else-if="!decoded.error"
-      class="flex-1 flex items-center justify-center text-xs text-neutral-400"
+      class="flex-1 flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500"
     >
       粘贴 JWT 后自动解析 Header / Payload / Signature
     </div>

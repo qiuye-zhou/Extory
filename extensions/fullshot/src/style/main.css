@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 深色模式下给 body 一个深色底，避免初始化时白屏闪烁 */
+html.dark body {
+  background-color: #171717;
+}
+
 /* 全局滚动条样式 */
 ::-webkit-scrollbar {
   width: 6px;

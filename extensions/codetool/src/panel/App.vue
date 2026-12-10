@@ -9,7 +9,11 @@ import {
 } from 'vue'
 
 import TabBar from './components/TabBar.vue'
+import ThemeToggle from './components/ThemeToggle.vue'
 import logoMark from '@/assets/logo-mark.png'
+import { useTheme } from '@/composables/useTheme'
+
+const { initTheme, disposeTheme } = useTheme()
 
 // 各功能标签页（懒加载）
 const tabs = [
@@ -93,9 +97,11 @@ function selectTab(id: string) {
 watch(activeId, (val) => localStorage.setItem('codetool:tab', val))
 
 onMounted(() => {
+  initTheme()
   window.addEventListener('keydown', onKeydown)
 })
 onUnmounted(() => {
+  disposeTheme()
   window.removeEventListener('keydown', onKeydown)
 })
 
@@ -114,19 +120,22 @@ function onKeydown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="h-full flex flex-col bg-neutral-100 text-neutral-900">
+  <div
+    class="h-full flex flex-col bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100"
+  >
     <!-- 顶栏 -->
     <header
-      class="flex h-14 shrink-0 items-center gap-3 px-4 border-b border-neutral-200 bg-white"
+      class="flex h-14 shrink-0 items-center gap-3 px-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
     >
       <div class="flex items-center gap-2">
         <img :src="logoMark" alt="CodeTool" class="h-8 w-8 shrink-0" />
         <div class="flex flex-col leading-none">
           <span class="text-sm font-semibold">CodeTool</span>
-          <span class="text-[11px] text-neutral-400 mt-0.5">编码工具面板</span>
+          <span class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">编码工具面板</span>
         </div>
       </div>
       <div class="flex-1" />
+      <ThemeToggle />
     </header>
 
     <!-- 标签栏 -->
@@ -145,7 +154,7 @@ function onKeydown(e: KeyboardEvent) {
 
     <!-- 底栏快捷键提示 -->
     <footer
-      class="shrink-0 px-3 h-7 text-[11px] text-neutral-400 flex items-center gap-3 border-t border-neutral-200 bg-white"
+      class="shrink-0 px-3 h-7 text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-3 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
     >
       <span><kbd>Alt+1~9</kbd> 切换标签</span>
       <span class="hidden md:inline"
@@ -169,5 +178,9 @@ kbd {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   line-height: 16px;
+}
+
+.dark kbd {
+  background: rgba(82, 82, 82, 0.4);
 }
 </style>

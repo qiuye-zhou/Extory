@@ -50,13 +50,13 @@ async function copy(text: string, e: MouseEvent) {
 
 <template>
   <div class="h-full flex flex-col p-3 gap-2">
-    <div class="text-xs text-neutral-500">
+    <div class="text-xs text-neutral-500 dark:text-neutral-400">
       在任意一个框中输入数字，其它进制自动同步（任意精度，支持负数）。
     </div>
 
     <div
       v-if="error"
-      class="rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-900 flex items-center gap-1.5"
+      class="rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -76,14 +76,14 @@ async function copy(text: string, e: MouseEvent) {
       <div
         v-for="f in RADIX_FIELDS"
         :key="f.base"
-        class="rounded-lg border border-neutral-200 bg-white overflow-hidden flex flex-col"
+        class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden flex flex-col"
       >
         <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50"
+          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
         >
           <span>{{ f.label }}</span>
           <button
-            class="text-neutral-400 hover:text-neutral-900 transition disabled:opacity-30 cursor-pointer"
+            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition disabled:opacity-30 cursor-pointer"
             :disabled="!values[f.base]"
             @click="(e) => copy(values[f.base], e)"
           >
@@ -94,7 +94,7 @@ async function copy(text: string, e: MouseEvent) {
           :value="values[f.base]"
           spellcheck="false"
           :placeholder="`输入 ${f.label}`"
-          class="px-3 py-2 text-sm font-mono-code bg-transparent outline-none text-neutral-700"
+          class="px-3 py-2 text-sm font-mono-code bg-transparent outline-none text-neutral-700 dark:text-neutral-300"
           @input="onInput(f.base, ($event.target as HTMLInputElement).value)"
         />
       </div>

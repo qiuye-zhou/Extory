@@ -24,7 +24,7 @@ const decoder = (s: string) => hexDecode(s)
   >
     <template #options>
       <div
-        class="px-3 pt-2 flex items-center gap-3 text-xs text-neutral-500"
+        class="px-3 pt-2 flex items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400"
       >
         <span>字节分隔：</span>
         <label class="flex items-center gap-1 cursor-pointer">
@@ -32,7 +32,7 @@ const decoder = (s: string) => hexDecode(s)
             v-model="separator"
             type="radio"
             value="space"
-            class="accent-neutral-900"
+            class="accent-neutral-900 dark:accent-neutral-100"
           />
           空格 <code class="text-[10px]">e4 bd a0</code>
         </label>
@@ -41,7 +41,7 @@ const decoder = (s: string) => hexDecode(s)
             v-model="separator"
             type="radio"
             value="0x"
-            class="accent-neutral-900"
+            class="accent-neutral-900 dark:accent-neutral-100"
           />
           0x 前缀 <code class="text-[10px]">0xe4 0xbd</code>
         </label>
@@ -50,7 +50,7 @@ const decoder = (s: string) => hexDecode(s)
             v-model="separator"
             type="radio"
             value="none"
-            class="accent-neutral-900"
+            class="accent-neutral-900 dark:accent-neutral-100"
           />
           无分隔 <code class="text-[10px]">e4bda0</code>
         </label>
