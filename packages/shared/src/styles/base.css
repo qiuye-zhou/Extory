@@ -1,0 +1,92 @@
+/**
+ * Extory 共享样式基础层
+ *
+ * 三个扩展（qiuyetab / fullshot / codetool）共用同一套基础排版、可访问性与动效降级规则，
+ * 避免各自复制滚动条 / 焦点 / 字体配置后逐渐漂移。
+ *
+ * 使用方式（在各自 src/style/main.css 中，紧跟 @import 'tailwindcss' 之后）：
+ *   @import '@extory/shared/styles.css';
+ */
+
+:root {
+  /* 滚动条颜色，各扩展可在自己的 main.css 中覆盖 */
+  --scrollbar-thumb: rgba(163, 163, 163, 0.55);
+  --scrollbar-thumb-hover: rgba(115, 115, 115, 0.75);
+  --focus-ring: rgba(23, 23, 23, 0.75);
+}
+
+html.dark {
+  --scrollbar-thumb: rgba(115, 115, 115, 0.55);
+  --scrollbar-thumb-hover: rgba(163, 163, 163, 0.75);
+  --focus-ring: rgba(245, 245, 245, 0.75);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 选中文本：保证浅色 / 深色下都有足够对比度 */
+::selection {
+  background-color: rgba(23, 23, 23, 0.9);
+  color: #fff;
+}
+
+html.dark ::selection {
+  background-color: rgba(245, 245, 245, 0.9);
+  color: #171717;
+}
+
+/* 键盘焦点：统一可见，且不与鼠标点击冲突 */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 细滚动条（WebKit） */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* 动效降级：尊重系统的减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import webExtensionPolyfill from 'webextension-polyfill'
+import {
+  DEFAULT_HISTORY_LIMIT,
+  MAX_HISTORY_LIMIT,
+  formatHistoryTime,
+  loadHistoryState,
+  saveHistoryLimit,
+  type FullshotHistoryEntry,
+} from '@extory/shared'
 
 import BottomOperation from '@qiuyetab/popup/components/BottomOperation.vue'
 import HeadArea from '@qiuyetab/popup/components/HeadArea.vue'
@@ -8,27 +16,8 @@ import HeadArea from '@qiuyetab/popup/components/HeadArea.vue'
 // 使用 browser API
 const browser = webExtensionPolyfill
 
-const HISTORY_KEY = 'fullshot:history'
-const HISTORY_LIMIT_KEY = 'fullshot:history-limit'
-const LAST_JOB_KEY = 'fullshot:last-job'
-const DEFAULT_HISTORY_LIMIT = 5
-const MAX_HISTORY_LIMIT = 20
-
-interface HistoryEntry {
-  id: string
-  title?: string
-  url?: string
-  createdAt: number
-}
-
-interface LastJob {
-  id?: string
-  title?: string
-  createdAt?: number
-}
-
 const tip = ref('')
-const history = ref<HistoryEntry[]>([])
+const history = ref<FullshotHistoryEntry[]>([])
 const historyOpen = ref(false)
 const historyLimit = ref(DEFAULT_HISTORY_LIMIT)
 
@@ -101,7 +90,7 @@ const openLastCapture = async () => {
 }
 
 // FullShot：打开指定历史截图
-const openJob = async (item: HistoryEntry) => {
+const openJob = async (item: FullshotHistoryEntry) => {
   try {
     const res = (await browser.runtime.sendMessage({
       type: 'fullshot:open-job',
@@ -117,72 +106,26 @@ const openJob = async (item: HistoryEntry) => {
   }
 }
 
-// 读取历史记录与保留条数；旧版本仅有 last-job 时迁移为一条历史
+// 读取历史记录与保留条数（共用 @extory/shared 的实现，避免与独立版漂移）
 const loadHistory = async () => {
   try {
-    const all = (await browser.storage.local.get([
-      HISTORY_KEY,
-      HISTORY_LIMIT_KEY,
-      LAST_JOB_KEY,
-    ])) as Record<string, unknown>
-
-    const stored = all[HISTORY_KEY]
-    history.value = Array.isArray(stored) ? (stored as HistoryEntry[]) : []
-
-    const last = all[LAST_JOB_KEY] as LastJob | undefined
-    if (!history.value.length && last?.id) {
-      history.value = [
-        {
-          id: last.id,
-          title: last.title || '未命名页面',
-          createdAt: last.createdAt || 0,
-        },
-      ]
-      await browser.storage.local.set({ [HISTORY_KEY]: history.value })
-    }
-
-    const storedLimit = Number(all[HISTORY_LIMIT_KEY])
-    if (Number.isFinite(storedLimit) && storedLimit >= 1) {
-      historyLimit.value = Math.min(MAX_HISTORY_LIMIT, Math.floor(storedLimit))
-    }
+    const state = await loadHistoryState()
+    history.value = state.history
+    historyLimit.value = state.limit
   } catch (err) {
     console.error(err)
   }
 }
 
 // 保存保留条数，并把超出部分的截图数据一并清理
-const saveHistoryLimit = async () => {
-  const raw = Math.floor(Number(historyLimit.value))
-  const limit =
-    Number.isFinite(raw) && raw >= 1
-      ? Math.min(MAX_HISTORY_LIMIT, raw)
-      : DEFAULT_HISTORY_LIMIT
-  historyLimit.value = limit
-
+const saveLimit = async () => {
   try {
-    await browser.storage.local.set({ [HISTORY_LIMIT_KEY]: limit })
-    if (history.value.length <= limit) return
-
-    const removed = history.value.slice(limit)
-    history.value = history.value.slice(0, limit)
-    await browser.storage.local.set({ [HISTORY_KEY]: history.value })
-    await browser.storage.local.remove(
-      removed.map((item) => `fullshot:job:${item.id}`),
-    )
+    const next = await saveHistoryLimit(historyLimit.value, history.value)
+    history.value = next.history
+    historyLimit.value = next.limit
   } catch (err) {
     console.error(err)
   }
-}
-
-function formatTime(timestamp: number): string {
-  if (!timestamp) return ''
-  const date = new Date(timestamp)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
-  const isToday = date.toDateString() === new Date().toDateString()
-  return isToday
-    ? `今天 ${time}`
-    : `${date.getMonth() + 1}-${pad(date.getDate())} ${time}`
 }
 
 onMounted(loadHistory)
@@ -211,7 +154,7 @@ const tools = [
 
 <template>
   <div
-    class="w-80 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900"
+    class="w-80 bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900"
   >
     <!-- 头部区域（qiuyetab：时钟） -->
     <HeadArea />
@@ -284,7 +227,7 @@ const tools = [
                 :max="MAX_HISTORY_LIMIT"
                 step="1"
                 class="w-10 rounded-md border border-gray-200 bg-white px-1 py-0.5 text-center text-[10px] text-gray-600 outline-none focus:border-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
-                @change="saveHistoryLimit"
+                @change="saveLimit"
               />
               <span>条</span>
             </label>
@@ -303,7 +246,7 @@ const tools = [
                   {{ item.title || '未命名页面' }}
                 </span>
                 <span class="text-[10px] text-gray-400">
-                  {{ formatTime(item.createdAt) }}
+                  {{ formatHistoryTime(item.createdAt) }}
                 </span>
               </button>
             </li>

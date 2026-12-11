@@ -78,6 +78,20 @@ function sendMessage(message) {
   })
 }
 
+// 进度上报节流：让扩展角标显示真实百分比（同时避免高频消息）
+let lastReportedPercent = -1
+let lastReportAt = 0
+
+function reportProgress(percent, text) {
+  const value = Math.max(0, Math.min(99, Math.round(percent)))
+  const now = Date.now()
+  if (value === lastReportedPercent && now - lastReportAt < 1000) return
+  if (now - lastReportAt < 350) return
+  lastReportedPercent = value
+  lastReportAt = now
+  sendMessage({ type: 'fullshot:progress', percent: value, text })
+}
+
 function getDocHeight() {
   const body = document.body
   const html = document.documentElement
@@ -175,6 +189,7 @@ function createOverlay() {
       percentEl.textContent = `${value}%`
       barEl.style.width = `${value}%`
       if (text) descEl.textContent = text
+      reportProgress(value, text)
     },
     showError(message) {
       panel.classList.add('error')

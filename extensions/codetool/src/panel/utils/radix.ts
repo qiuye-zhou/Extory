@@ -17,10 +17,16 @@ export const RADIX_FIELDS: RadixField[] = [
 
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
+/** 单次转换的输入长度上限：BigInt 逐位运算，过长会明显卡顿 */
+const MAX_DIGITS = 4096
+
 // 按指定进制解析字符串为 BigInt
 export function parseBig(str: string, base: RadixBase): bigint {
   let s = str.trim().toLowerCase()
   if (!s) throw new Error('输入为空')
+  if (s.length > MAX_DIGITS + 2) {
+    throw new Error(`输入过长（最多 ${MAX_DIGITS} 位）`)
+  }
 
   let neg = false
   if (s.startsWith('-')) {

@@ -25,10 +25,12 @@ export const compressImage = (
     const img = new Image()
     const objectUrl = URL.createObjectURL(file)
     let settled = false
+    // 先声明超时句柄，cleanup 会在 settle 时读取它
+    let timeoutId: ReturnType<typeof setTimeout> | undefined = undefined
 
     const cleanup = () => {
       URL.revokeObjectURL(objectUrl)
-      clearTimeout(timeoutId)
+      if (timeoutId !== undefined) clearTimeout(timeoutId)
       // 释放 canvas 的 GPU 内存
       canvas.width = 0
       canvas.height = 0
@@ -69,7 +71,7 @@ export const compressImage = (
     }
 
     // 超时保护：30秒后清理资源，防止内存泄漏
-    const timeoutId = setTimeout(() => {
+    timeoutId = setTimeout(() => {
       img.src = ''
       settle(reject, new Error('图片压缩超时'))
     }, 30000)

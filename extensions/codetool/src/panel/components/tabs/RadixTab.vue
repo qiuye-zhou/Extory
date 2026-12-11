@@ -6,6 +6,7 @@ import {
   formatBig,
   type RadixBase,
 } from '../../utils/radix'
+import CopyButton from '../CopyButton.vue'
 
 const values = reactive<Record<RadixBase, string>>({
   2: '',
@@ -33,34 +34,22 @@ function onInput(base: RadixBase, val: string) {
     error.value = (e as Error).message
   }
 }
-
-async function copy(text: string, e: MouseEvent) {
-  if (!text) return
-  try {
-    await navigator.clipboard.writeText(text)
-    const btn = e.currentTarget as HTMLElement
-    const orig = btn.textContent
-    btn.textContent = '已复制'
-    setTimeout(() => (btn.textContent = orig), 1000)
-  } catch {
-    /* ignore */
-  }
-}
 </script>
 
 <template>
-  <div class="h-full flex flex-col p-3 gap-2">
-    <div class="text-xs text-neutral-500 dark:text-neutral-400">
+  <div class="flex h-full flex-col gap-2 p-3">
+    <div class="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
       在任意一个框中输入数字，其它进制自动同步（任意精度，支持负数）。
     </div>
 
     <div
       v-if="error"
-      class="rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5"
+      class="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200"
+      role="alert"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        class="w-3.5 h-3.5 shrink-0"
+        class="h-3.5 w-3.5 shrink-0"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -72,29 +61,31 @@ async function copy(text: string, e: MouseEvent) {
       {{ error }}
     </div>
 
-    <div class="flex-1 min-h-0 overflow-auto grid grid-cols-1 gap-2">
+    <div class="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-auto">
       <div
         v-for="f in RADIX_FIELDS"
         :key="f.base"
-        class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden flex flex-col"
+        class="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white transition focus-within:border-neutral-900 focus-within:ring-2 focus-within:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:focus-within:border-neutral-400 dark:focus-within:ring-neutral-700"
       >
         <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
+          class="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 text-xs font-medium dark:border-neutral-700/60 dark:bg-neutral-900"
         >
-          <span>{{ f.label }}</span>
-          <button
-            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition disabled:opacity-30 cursor-pointer"
-            :disabled="!values[f.base]"
-            @click="(e) => copy(values[f.base], e)"
-          >
-            复制
-          </button>
+          <span>
+            {{ f.label }}
+            <span
+              v-if="f.prefix"
+              class="ml-1 font-mono-code text-[10px] font-normal text-neutral-400 dark:text-neutral-500"
+              >{{ f.prefix }}</span
+            >
+          </span>
+          <CopyButton :text="values[f.base]" />
         </div>
         <input
           :value="values[f.base]"
           spellcheck="false"
+          :aria-label="f.label"
           :placeholder="`输入 ${f.label}`"
-          class="px-3 py-2 text-sm font-mono-code bg-transparent outline-none text-neutral-700 dark:text-neutral-300"
+          class="bg-transparent px-3 py-2 text-sm font-mono-code text-neutral-700 outline-none tabular-nums placeholder:text-neutral-300 dark:text-neutral-300 dark:placeholder:text-neutral-600"
           @input="onInput(f.base, ($event.target as HTMLInputElement).value)"
         />
       </div>

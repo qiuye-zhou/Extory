@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount, onMounted } from 'vue'
 
 const props = defineProps<{
   encode: (input: string) => string
@@ -55,6 +55,22 @@ function clearAll() {
   input.value = ''
 }
 
+onBeforeUnmount(() => {
+  if (copyTimer) clearTimeout(copyTimer)
+  window.removeEventListener('keydown', onKeydown)
+})
+
+onMounted(() => {
+  // 绑定到窗口，避免用户未聚焦输入框时快捷键失效
+  window.addEventListener('keydown', onKeydown)
+})
+
+// 输出区聚焦时全选，方便直接复制
+function selectOutput(e: FocusEvent) {
+  const el = e.target as HTMLTextAreaElement
+  el.select()
+}
+
 // 快捷键：仅在面板内生效
 function onKeydown(e: KeyboardEvent) {
   const ctrl = e.ctrlKey || e.metaKey
@@ -79,7 +95,7 @@ function onKeydown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="h-full flex flex-col" @keydown="onKeydown">
+  <div class="flex h-full flex-col">
     <slot name="options" />
 
     <div
@@ -88,16 +104,17 @@ function onKeydown(e: KeyboardEvent) {
       <!-- 输入区 -->
       <div class="flex flex-col min-h-0">
         <div
-          class="flex items-center justify-between mb-1 text-xs text-neutral-500 dark:text-neutral-400"
+          class="mb-1 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
         >
           <span>输入 Input</span>
-          <span class="text-[10px]">{{ input.length }} 字符</span>
+          <span class="text-[10px] tabular-nums">{{ input.length }} 字符</span>
         </div>
         <textarea
           v-model="input"
           :placeholder="inputPlaceholder"
           spellcheck="false"
-          class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
+          aria-label="输入内容"
+          class="min-h-0 w-full flex-1 rounded-lg border border-neutral-200 bg-white p-3 font-mono-code text-sm transition outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-neutral-400 dark:focus:ring-neutral-700"
         />
       </div>
 
@@ -215,27 +232,30 @@ function onKeydown(e: KeyboardEvent) {
       </div>
 
       <!-- 输出区 -->
-      <div class="flex flex-col min-h-0">
+      <div class="flex min-h-0 flex-col">
         <div
-          class="flex items-center justify-between mb-1 text-xs text-neutral-500 dark:text-neutral-400"
+          class="mb-1 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
         >
           <span>输出 Output</span>
-          <span class="text-[10px]">{{ result.out.length }} 字符</span>
+          <span class="text-[10px] tabular-nums">{{ result.out.length }} 字符</span>
         </div>
         <textarea
           :value="result.out"
           :placeholder="outputPlaceholder"
           readonly
           spellcheck="false"
-          class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
+          aria-label="输出结果（只读）"
+          class="min-h-0 w-full flex-1 rounded-lg border border-neutral-200 bg-neutral-50 p-3 font-mono-code text-sm transition outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-900 dark:focus:border-neutral-400 dark:focus:ring-neutral-700"
+          @focus="selectOutput"
         />
         <div
           v-if="result.err"
-          class="mt-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5"
+          class="mt-1 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200"
+          role="alert"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="w-3.5 h-3.5 shrink-0"
+            class="h-3.5 w-3.5 shrink-0"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

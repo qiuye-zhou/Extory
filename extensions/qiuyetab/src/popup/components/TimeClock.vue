@@ -5,7 +5,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const currentTime = ref('')
 const currentDate = ref('')
 
-let timeInterval: ReturnType<typeof setInterval>
+let timeInterval: ReturnType<typeof setInterval> | undefined
 
 // 时间更新
 const updateTime = () => {
@@ -23,22 +23,22 @@ const updateTime = () => {
 
 onMounted(() => {
   updateTime()
-  // 只显示时分，每10秒更新一次
-  timeInterval = setInterval(updateTime, 10000)
+  // 只显示时分，每 10 秒校准一次即可
+  timeInterval = setInterval(updateTime, 10_000)
 })
 
 onUnmounted(() => {
-  if (timeInterval) {
-    clearInterval(timeInterval)
-  }
+  if (timeInterval) clearInterval(timeInterval)
 })
 </script>
 
 <template>
-  <div class="text-right">
-    <div class="text-2xl font-bold text-gray-600 dark:text-green-300">
+  <div class="shrink-0 text-right">
+    <div
+      class="text-2xl font-bold tracking-tight text-gray-700 tabular-nums dark:text-gray-200"
+    >
       {{ currentTime }}
     </div>
-    <p class="text-sm text-gray-500 dark:text-green-400">{{ currentDate }}</p>
+    <p class="text-xs text-gray-500 dark:text-gray-400">{{ currentDate }}</p>
   </div>
 </template>

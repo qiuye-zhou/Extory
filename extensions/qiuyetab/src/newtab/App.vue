@@ -108,7 +108,7 @@ const backgroundImageUrl = computed(() => {
     return `url('${customBackground.value.replace(/'/g, "\\'")}')`
   }
   if (backgroundType.value === 'local' && currentLocalBackground.value) {
-    return `url(${currentLocalBackground.value})`
+    return `url("${currentLocalBackground.value}")`
   }
   return 'none'
 })
@@ -135,8 +135,9 @@ const updateLocalBackground = () => {
 }
 
 const startBackgroundRotation = () => {
-  if (backgroundTimer) {
+  if (backgroundTimer !== null) {
     clearInterval(backgroundTimer)
+    backgroundTimer = null
   }
 
   // 立即设置一次背景
@@ -146,14 +147,12 @@ const startBackgroundRotation = () => {
     backgroundType.value === 'local' &&
     localBackgrounds.value.filter((bg) => bg.enabled).length > 1
   ) {
-    backgroundTimer = setInterval(() => {
-      updateLocalBackground()
-    }, 1000 * 60) as unknown as number
+    backgroundTimer = window.setInterval(updateLocalBackground, 1000 * 60)
   }
 }
 
 const stopBackgroundRotation = () => {
-  if (backgroundTimer) {
+  if (backgroundTimer !== null) {
     clearInterval(backgroundTimer)
     backgroundTimer = null
   }
@@ -200,8 +199,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="min-h-screen flex flex-col items-center justify-center relative transition-colors duration-300"
-    :class="isDarkMode ? 'dark' : ''"
+    class="relative flex min-h-screen flex-col items-center justify-center transition-colors duration-300"
     :style="{
       ...backgroundStyle,
       '--bg-image': backgroundImageUrl,
@@ -210,40 +208,45 @@ onUnmounted(() => {
     :data-has-bg="hasBackground ? 'true' : 'false'"
   >
     <!-- 右上角按钮组 -->
-    <div class="fixed top-2 right-2 z-50 flex items-center gap-1">
+    <div class="fixed top-3 right-3 z-50 flex items-center gap-1">
       <button
+        type="button"
+        aria-label="打开待办事项"
+        title="待办事项"
+        class="rounded-xl p-2.5 text-gray-600 transition duration-200 hover:bg-white/70 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 dark:text-gray-300 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
         @click="isTodoOpen = !isTodoOpen"
-        class="p-3 transition-all duration-300 hover:scale-105 cursor-pointer"
       >
-        <Icon
-          icon="mdi:clipboard-check-outline"
-          class="text-2xl text-gray-600 dark:text-gray-300"
-        />
+        <Icon icon="mdi:clipboard-check-outline" class="text-2xl" />
       </button>
       <button
+        type="button"
+        aria-label="打开设置"
+        title="设置"
+        class="rounded-xl p-2.5 text-gray-600 transition duration-200 hover:bg-white/70 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 dark:text-gray-300 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
         @click="toggleSettings"
-        class="p-3 transition-all duration-300 hover:scale-105 cursor-pointer"
       >
-        <Icon
-          icon="mdi:cog"
-          class="text-2xl text-gray-600 dark:text-gray-300"
-        />
+        <Icon icon="mdi:cog" class="text-2xl" />
       </button>
     </div>
 
     <!-- 左上角最近七天待办 -->
     <div
       v-if="upcomingTodos.length > 0"
-      class="fixed top-2 left-2 z-50 max-w-xs"
+      class="fixed top-3 left-3 z-50 hidden w-64 sm:block"
     >
       <div
-        class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-xl shadow-lg border border-gray-200/50 dark:border-gray-600/50 p-3"
+        class="rounded-2xl border border-white/60 bg-white/75 p-3 shadow-lg shadow-gray-900/5 backdrop-blur-md dark:border-gray-700/60 dark:bg-gray-800/75 dark:shadow-black/20"
       >
-        <div class="flex items-center gap-1.5 mb-2">
+        <div class="mb-2 flex items-center gap-1.5">
           <Icon icon="mdi:calendar-clock" class="text-sm text-blue-500" />
-          <span class="text-xs font-medium text-gray-600 dark:text-gray-300"
-            >近七天待办</span
+          <span class="text-xs font-medium text-gray-600 dark:text-gray-300">
+            近七天待办
+          </span>
+          <span
+            class="ml-auto rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 tabular-nums dark:bg-gray-700 dark:text-gray-300"
           >
+            {{ upcomingTodos.length }}
+          </span>
         </div>
         <div class="space-y-1.5">
           <div
@@ -252,13 +255,13 @@ onUnmounted(() => {
             class="flex items-center gap-2 text-xs"
           >
             <span
-              class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium"
+              class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums"
               :class="
                 todo.dateLabel === '今天'
-                  ? 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400'
+                  ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400'
                   : todo.dateLabel === '明天'
-                    ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                    ? 'bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400'
+                    : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
               "
             >
               {{ todo.dateLabel }}
@@ -292,30 +295,29 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 根节点建立独立层叠上下文，背景层放到内容之下 */
+.min-h-screen {
+  isolation: isolate;
+}
+
 /* 自定义背景图片 - 使用伪元素 */
 .min-h-screen[data-has-bg='true']::before {
   content: '';
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background-image: var(--bg-image);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   opacity: var(--bg-opacity);
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
 }
 /* 背景装饰 - 仅在默认背景时显示 */
 .min-h-screen[data-has-bg='false']::before {
   content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: fixed;
+  inset: 0;
   background:
     radial-gradient(
       circle at 20% 80%,
@@ -332,6 +334,7 @@ onUnmounted(() => {
       rgba(120, 200, 198, 0.05) 0%,
       transparent 50%
     );
+  z-index: -1;
   pointer-events: none;
 }
 

@@ -13,7 +13,8 @@
     "./build": {
       "types": "./src/build/index.ts",
       "import": "./dist/build/index.js"
-    }
+    },
+    "./styles.css": "./src/styles/base.css"
   },
   "scripts": {
     "build": "tsup",

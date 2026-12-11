@@ -4,29 +4,19 @@ import logoMark from '@/assets/logo-mark.png'
 import { useGlobalStore } from './store/modules/global'
 import { useTheme } from '@/composables/useTheme'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import {
+  DEFAULT_HISTORY_LIMIT,
+  MAX_HISTORY_LIMIT,
+  formatHistoryTime,
+  loadHistoryState,
+  saveHistoryLimit,
+  type FullshotHistoryEntry,
+} from '@extory/shared'
 
 interface StoredError {
   message: string
   time: number
 }
-
-interface HistoryEntry {
-  id: string
-  title?: string
-  url?: string
-  createdAt: number
-}
-
-interface LastJob {
-  id?: string
-  title?: string
-  createdAt?: number
-}
-
-const HISTORY_KEY = 'fullshot:history'
-const HISTORY_LIMIT_KEY = 'fullshot:history-limit'
-const DEFAULT_HISTORY_LIMIT = 5
-const MAX_HISTORY_LIMIT = 20
 
 const globalStore = useGlobalStore()
 const { initTheme, disposeTheme } = useTheme()
@@ -35,46 +25,24 @@ const errorMessage = ref('')
 const jobTitle = ref('')
 const busy = ref(false)
 const notice = ref('')
-const history = ref<HistoryEntry[]>([])
+const history = ref<FullshotHistoryEntry[]>([])
 const historyOpen = ref(false)
 const historyLimit = ref(DEFAULT_HISTORY_LIMIT)
 
 onMounted(async () => {
   initTheme()
   try {
-    const all = (await browser.storage.local.get([
-      'fullshot:error',
-      'fullshot:last-job',
-      HISTORY_KEY,
-      HISTORY_LIMIT_KEY,
-    ])) as Record<string, unknown>
-    const error = all['fullshot:error'] as StoredError | undefined
+    const state = await loadHistoryState()
+    history.value = state.history
+    historyLimit.value = state.limit
+    if (state.lastJob?.id) {
+      jobTitle.value = state.lastJob.title || '未命名页面'
+    }
+
+    const error = (await browser.storage.local.get('fullshot:error'))[
+      'fullshot:error'
+    ] as StoredError | undefined
     if (error?.message) errorMessage.value = error.message
-
-    const last = all['fullshot:last-job'] as LastJob | undefined
-    if (last?.id) jobTitle.value = last.title || '未命名页面'
-
-    const storedHistory = all[HISTORY_KEY]
-    if (Array.isArray(storedHistory)) {
-      history.value = storedHistory as HistoryEntry[]
-    }
-
-    // 旧版本只保存了上一条记录，这里补进历史列表
-    if (!history.value.length && last?.id) {
-      history.value = [
-        {
-          id: last.id,
-          title: last.title || '未命名页面',
-          createdAt: last.createdAt || 0,
-        },
-      ]
-      await browser.storage.local.set({ [HISTORY_KEY]: history.value })
-    }
-
-    const storedLimit = Number(all[HISTORY_LIMIT_KEY])
-    if (Number.isFinite(storedLimit) && storedLimit >= 1) {
-      historyLimit.value = Math.min(MAX_HISTORY_LIMIT, Math.floor(storedLimit))
-    }
   } catch (err) {
     console.error(err)
   }
@@ -117,7 +85,7 @@ async function openLast() {
   }
 }
 
-async function openJob(item: HistoryEntry) {
+async function openJob(item: FullshotHistoryEntry) {
   try {
     const res = (await browser.runtime.sendMessage({
       type: 'fullshot:open-job',
@@ -134,37 +102,13 @@ async function openJob(item: HistoryEntry) {
 }
 
 async function updateHistoryLimit() {
-  const raw = Math.floor(Number(historyLimit.value))
-  const limit =
-    Number.isFinite(raw) && raw >= 1
-      ? Math.min(MAX_HISTORY_LIMIT, raw)
-      : DEFAULT_HISTORY_LIMIT
-  historyLimit.value = limit
-
   try {
-    await browser.storage.local.set({ [HISTORY_LIMIT_KEY]: limit })
-    if (history.value.length <= limit) return
-
-    const removed = history.value.slice(limit)
-    history.value = history.value.slice(0, limit)
-    await browser.storage.local.set({ [HISTORY_KEY]: history.value })
-    await browser.storage.local.remove(
-      removed.map((item) => `fullshot:job:${item.id}`),
-    )
+    const next = await saveHistoryLimit(historyLimit.value, history.value)
+    history.value = next.history
+    historyLimit.value = next.limit
   } catch (err) {
     console.error(err)
   }
-}
-
-function formatTime(timestamp: number): string {
-  if (!timestamp) return ''
-  const date = new Date(timestamp)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
-  const isToday = date.toDateString() === new Date().toDateString()
-  return isToday
-    ? `今天 ${time}`
-    : `${date.getMonth() + 1}-${pad(date.getDate())} ${time}`
 }
 </script>
 
@@ -184,7 +128,7 @@ function formatTime(timestamp: number): string {
     <div class="px-4 pt-4">
       <button
         type="button"
-        class="w-full rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
+        class="w-full rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:focus-visible:ring-neutral-100/40 dark:focus-visible:ring-offset-neutral-900"
         :disabled="busy"
         @click="startCapture"
       >
@@ -193,11 +137,14 @@ function formatTime(timestamp: number): string {
 
       <button
         type="button"
-        class="mt-2 w-full rounded-xl border border-neutral-200 dark:border-neutral-700 px-4 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-400 transition hover:border-neutral-300 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+        class="mt-2 w-full rounded-xl border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-600 transition hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:focus-visible:ring-neutral-100/70"
         :disabled="!jobTitle"
+        :title="jobTitle || undefined"
         @click="openLast"
       >
-        {{ jobTitle ? `打开上次预览 · ${jobTitle}` : '暂无上次截图' }}
+        <span class="block truncate">
+          {{ jobTitle ? `打开上次预览 · ${jobTitle}` : '暂无上次截图' }}
+        </span>
       </button>
 
       <div class="mt-2 rounded-xl border border-neutral-200 dark:border-neutral-700">
@@ -278,7 +225,7 @@ function formatTime(timestamp: number): string {
                   {{ item.title || '未命名页面' }}
                 </span>
                 <span class="text-[10px] text-neutral-400 dark:text-neutral-500">
-                  {{ formatTime(item.createdAt) }}
+                  {{ formatHistoryTime(item.createdAt) }}
                 </span>
               </button>
             </li>

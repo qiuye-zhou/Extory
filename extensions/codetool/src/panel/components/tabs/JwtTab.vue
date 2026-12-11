@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { decodeJwt, getJwtExpiry, type JwtDecoded } from '../../utils/jwt'
+import CopyButton from '../CopyButton.vue'
 
 const SAMPLE =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'
@@ -21,25 +22,22 @@ const expiry = computed(() =>
   decoded.value.data ? getJwtExpiry(decoded.value.data.payload.parsed) : null,
 )
 
-async function copy(text: string, e?: MouseEvent) {
-  if (!text) return
-  try {
-    await navigator.clipboard.writeText(text)
-    const btn = e?.currentTarget as HTMLElement | undefined
-    if (btn) {
-      const orig = btn.dataset.label || btn.textContent || ''
-      btn.dataset.label = orig
-      btn.textContent = '已复制'
-      setTimeout(() => (btn.textContent = orig), 1000)
-    }
-  } catch {
-    /* ignore */
-  }
-}
+const expiryTone = computed(() => {
+  const status = expiry.value?.status ?? ''
+  if (status.startsWith('已过期')) return 'expired'
+  if (status.startsWith('尚未生效')) return 'pending'
+  if (status.startsWith('有效')) return 'valid'
+  return 'neutral'
+})
+
+const card =
+  'flex min-h-0 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-800'
+const cardHead =
+  'flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 text-xs font-medium dark:border-neutral-700/60 dark:bg-neutral-900'
 </script>
 
 <template>
-  <div class="h-full flex flex-col p-3 gap-2">
+  <div class="flex h-full flex-col gap-2 p-3">
     <!-- 输入区 -->
     <div class="flex flex-col gap-1">
       <div
@@ -47,7 +45,8 @@ async function copy(text: string, e?: MouseEvent) {
       >
         <span>JWT Token</span>
         <button
-          class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
+          type="button"
+          class="rounded text-[11px] font-medium text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 dark:text-neutral-500 dark:hover:text-neutral-100"
           @click="token = SAMPLE"
         >
           填入示例
@@ -56,18 +55,20 @@ async function copy(text: string, e?: MouseEvent) {
       <textarea
         v-model="token"
         spellcheck="false"
+        aria-label="JWT Token"
         placeholder="粘贴 JWT（形如 xxxxx.yyyyy.zzzzz）..."
-        class="w-full h-20 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
+        class="h-20 w-full rounded-lg border border-neutral-200 bg-white p-3 text-sm font-mono-code transition outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-neutral-400 dark:focus:ring-neutral-700"
       />
     </div>
 
     <div
       v-if="decoded.error"
-      class="rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5"
+      class="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200"
+      role="alert"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        class="w-3.5 h-3.5 shrink-0"
+        class="h-3.5 w-3.5 shrink-0"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -82,91 +83,76 @@ async function copy(text: string, e?: MouseEvent) {
     <!-- 结果区 -->
     <div
       v-if="decoded.data"
-      class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-2 overflow-auto"
+      class="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-auto lg:grid-cols-2"
     >
       <!-- Header -->
-      <section
-        class="flex flex-col min-h-0 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden"
-      >
-        <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
-        >
+      <section :class="card">
+        <div :class="cardHead">
           <span>Header</span>
-          <button
-            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
-            @click="(e) => copy(decoded.data!.header.json, e)"
-          >
-            复制
-          </button>
+          <CopyButton :text="decoded.data.header.json" />
         </div>
         <pre
-          class="flex-1 overflow-auto p-3 text-xs font-mono-code text-neutral-700 dark:text-neutral-300"
+          class="flex-1 overflow-auto p-3 text-xs font-mono-code leading-relaxed text-neutral-700 dark:text-neutral-300"
           >{{ decoded.data.header.json || decoded.data.header.error }}</pre
         >
       </section>
 
       <!-- Payload -->
-      <section
-        class="flex flex-col min-h-0 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden"
-      >
-        <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
-        >
+      <section :class="card">
+        <div :class="cardHead">
           <span>Payload</span>
-          <button
-            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
-            @click="(e) => copy(decoded.data!.payload.json, e)"
-          >
-            复制
-          </button>
+          <CopyButton :text="decoded.data.payload.json" />
         </div>
         <pre
-          class="flex-1 overflow-auto p-3 text-xs font-mono-code text-neutral-700 dark:text-neutral-300"
+          class="flex-1 overflow-auto p-3 text-xs font-mono-code leading-relaxed text-neutral-700 dark:text-neutral-300"
           >{{ decoded.data.payload.json || decoded.data.payload.error }}</pre
         >
       </section>
 
       <!-- Signature + 状态 -->
       <section
-        class="lg:col-span-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden"
+        class="overflow-hidden rounded-lg border border-neutral-200 bg-white lg:col-span-2 dark:border-neutral-700 dark:bg-neutral-800"
       >
-        <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
-        >
+        <div :class="cardHead">
           <span>Signature（Hex）</span>
-          <button
-            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
-            @click="(e) => copy(decoded.data!.signature, e)"
-          >
-            复制
-          </button>
+          <CopyButton :text="decoded.data.signature" />
         </div>
         <div
-          class="px-3 py-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs"
+          class="flex flex-wrap items-center gap-x-6 gap-y-2 px-3 py-2.5 text-xs"
         >
           <code
-            class="font-mono-code text-neutral-700 dark:text-neutral-300 break-all"
+            class="break-all font-mono-code text-neutral-700 dark:text-neutral-300"
           >
             {{ decoded.data.signature || '（无签名段）' }}
           </code>
           <span
             v-if="expiry"
-            class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px]"
-            :class="
-              expiry.status.startsWith('已过期')
-                ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
-                : 'bg-neutral-100 dark:bg-neutral-700 text-neutral-500 dark:text-neutral-300'
-            "
+            class="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium"
+            :class="{
+              'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300':
+                expiryTone === 'expired',
+              'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300':
+                expiryTone === 'pending',
+              'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300':
+                expiryTone === 'valid',
+              'bg-neutral-100 text-neutral-500 dark:bg-neutral-700 dark:text-neutral-300':
+                expiryTone === 'neutral',
+            }"
           >
             {{ expiry.status }}
           </span>
         </div>
+        <p
+          class="border-t border-neutral-100 px-3 py-1.5 text-[10px] text-neutral-400 dark:border-neutral-700/60 dark:text-neutral-500"
+        >
+          仅解码 header / payload，不做签名校验。
+        </p>
       </section>
     </div>
 
     <div
       v-else-if="!decoded.error"
-      class="flex-1 flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500"
+      class="flex flex-1 items-center justify-center text-xs text-neutral-400 dark:text-neutral-500"
     >
       粘贴 JWT 后自动解析 Header / Payload / Signature
     </div>

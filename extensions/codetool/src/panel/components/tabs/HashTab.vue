@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { HASH_ALGOS, hashAll, type HashAlgo } from '../../utils/hash'
+import CopyButton from '../CopyButton.vue'
 
 const input = ref('')
 const debounced = ref('')
@@ -11,68 +12,56 @@ watch(input, (v) => {
   timer = setTimeout(() => (debounced.value = v), 150)
 })
 
+onUnmounted(() => {
+  if (timer) clearTimeout(timer)
+})
+
 const results = computed<Record<HashAlgo, string>>(() =>
   debounced.value ? hashAll(debounced.value) : ({} as Record<HashAlgo, string>),
 )
-
-async function copy(text: string, e: MouseEvent) {
-  if (!text) return
-  try {
-    await navigator.clipboard.writeText(text)
-    const btn = e.currentTarget as HTMLElement
-    const orig = btn.textContent
-    btn.textContent = '已复制'
-    setTimeout(() => (btn.textContent = orig), 1000)
-  } catch {
-    /* ignore */
-  }
-}
 </script>
 
 <template>
-  <div class="h-full flex flex-col p-3 gap-2">
+  <div class="flex h-full flex-col gap-2 p-3">
     <!-- 输入 -->
-    <div class="flex flex-col gap-1 flex-1 min-h-0">
+    <div class="flex min-h-0 flex-1 flex-col gap-1">
       <div
         class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
       >
         <span>输入文本（按 UTF-8 编码计算）</span>
-        <span class="text-[10px]">{{ input.length }} 字符</span>
+        <span class="text-[10px] tabular-nums">{{ input.length }} 字符</span>
       </div>
       <textarea
         v-model="input"
         spellcheck="false"
         placeholder="输入要计算哈希的文本..."
-        class="flex-1 min-h-0 w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
+        aria-label="待计算哈希的文本"
+        class="min-h-0 w-full flex-1 rounded-lg border border-neutral-200 bg-white p-3 text-sm font-mono-code transition outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-neutral-400 dark:focus:ring-neutral-700"
       />
     </div>
 
     <!-- 结果 -->
     <div
-      class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[45%] overflow-auto"
+      class="grid max-h-[45%] grid-cols-1 gap-2 overflow-auto sm:grid-cols-2"
     >
       <div
         v-for="algo in HASH_ALGOS"
         :key="algo.algo"
-        class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden flex flex-col"
+        class="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-800"
       >
         <div
-          class="flex items-center justify-between px-3 py-1.5 text-xs font-medium bg-neutral-50 dark:bg-neutral-900"
+          class="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 text-xs font-medium dark:border-neutral-700/60 dark:bg-neutral-900"
         >
-          <span
-            >{{ algo.label }}
-            <span class="text-neutral-400 dark:text-neutral-500">/{{ algo.bitLength }}</span></span
-          >
-          <button
-            class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition disabled:opacity-30 cursor-pointer"
-            :disabled="!results[algo.algo]"
-            @click="(e) => copy(results[algo.algo], e)"
-          >
-            复制
-          </button>
+          <span>
+            {{ algo.label }}
+            <span class="text-neutral-400 dark:text-neutral-500"
+              >/{{ algo.bitLength }}</span
+            >
+          </span>
+          <CopyButton :text="results[algo.algo] ?? ''" />
         </div>
         <code
-          class="px-3 py-1.5 text-xs font-mono-code text-neutral-700 dark:text-neutral-300 break-all min-h-10 flex items-center"
+          class="flex min-h-10 items-center break-all px-3 py-1.5 text-xs font-mono-code text-neutral-700 dark:text-neutral-300"
         >
           {{ results[algo.algo] || '—' }}
         </code>

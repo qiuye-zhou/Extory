@@ -83,14 +83,15 @@ pnpm build
 | 命令 | 说明 |
 | --- | --- |
 | `pnpm build` | 构建 `@extory/shared` 与聚合版 `combined`（含三个功能包） |
+| `pnpm build:shared` | 仅构建公共包（改完 `packages/shared` 后单独执行） |
 | `pnpm build:combined` | 仅构建聚合版 |
-| `pnpm build:qiuyetab` | 单独构建 QiuyeTab |
-| `pnpm build:fullshot` | 单独构建 FullShot |
-| `pnpm build:codetool` | 单独构建 CodeTool |
-| `pnpm dev` | 并行启动三个功能包的开发模式（端口 2233 / 2234 / 2235） |
-| `pnpm dev:qiuyetab` | 单独启动 QiuyeTab 开发模式 |
-| `pnpm dev:fullshot` | 单独启动 FullShot 开发模式 |
-| `pnpm dev:codetool` | 单独启动 CodeTool 开发模式 |
+| `pnpm build:qiuyetab` | 构建公共包并单独打包 QiuyeTab |
+| `pnpm build:fullshot` | 构建公共包并单独打包 FullShot |
+| `pnpm build:codetool` | 构建公共包并单独打包 CodeTool |
+| `pnpm dev` | 先构建公共包，再并行启动三个功能包的开发模式（端口 2233 / 2234 / 2235） |
+| `pnpm dev:qiuyetab` | 构建公共包并启动 QiuyeTab 开发模式 |
+| `pnpm dev:fullshot` | 构建公共包并启动 FullShot 开发模式 |
+| `pnpm dev:codetool` | 构建公共包并启动 CodeTool 开发模式 |
 | `pnpm typecheck` | 全仓库 TypeScript 类型检查 |
 | `pnpm format` | 全仓库 Prettier 格式化 |
 | `pnpm clean` | 清理各包构建产物 |
@@ -110,7 +111,10 @@ pnpm build
 
 ### 共享包 `@extory/shared`
 
-- `@extory/shared`：运行时工具（`storage`、`messaging`），供扩展 UI 使用。
+- `@extory/shared`：运行时工具，供扩展 UI 使用：
+  - `storage` / `messaging`：`local` + `sync` 分层读写；
+  - `fullshot-history`：FullShot 截图历史的读写、上限裁剪与时间格式化，独立版与聚合版 popup 共用。
+- `@extory/shared/styles.css`：三个扩展共用的样式基础层（字体、选中态、键盘焦点、细滚动条、`prefers-reduced-motion` 动效降级）。在各包 `src/style/main.css` 中紧跟 `@import 'tailwindcss'` 之后引入。
 - `@extory/shared/build`：构建工具，供各包的 `scripts/` 与 `vite.config.ts` 使用：
   - `createBuildContext`：统一路径与环境判断；
   - `writeManifest`：输出 `manifest.json`；

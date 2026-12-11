@@ -149,20 +149,25 @@ onUnmounted(() => {
     <div
       v-if="isOpen"
       @click="handlePanelClick"
-      class="fixed top-0 right-0 h-full w-[600px] bg-white/95 dark:bg-gray-800/95 backdrop-blur-md shadow-2xl z-50 flex"
+      role="dialog"
+      aria-modal="true"
+      aria-label="设置"
+      class="fixed top-0 right-0 z-50 flex h-full w-full max-w-full bg-white/95 shadow-2xl backdrop-blur-md sm:w-[600px] dark:bg-gray-800/95"
     >
       <!-- 左侧菜单 -->
       <div
-        class="w-48 bg-gray-50/80 dark:bg-gray-700/80 border-r border-gray-200 dark:border-gray-600 flex flex-col"
+        class="flex w-40 shrink-0 flex-col border-r border-gray-200 bg-gray-50/80 sm:w-48 dark:border-gray-600 dark:bg-gray-700/80"
       >
-        <div class="p-4 border-b border-gray-200 dark:border-gray-600">
+        <div class="border-b border-gray-200 p-4 dark:border-gray-600">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200">
               设置
             </h2>
             <button
+              type="button"
+              aria-label="关闭设置"
+              class="cursor-pointer rounded-full p-1.5 transition-colors duration-200 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
               @click="handleClose"
-              class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer transition-colors duration-200"
             >
               <Icon
                 icon="mdi:close"
@@ -172,20 +177,21 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <nav class="flex-1 p-2">
+        <nav class="flex-1 overflow-y-auto p-2">
           <ul class="space-y-1">
             <li v-for="item in menuItems" :key="item.id">
               <button
+                type="button"
                 @click="switchPage(item.id)"
-                class="w-full flex items-center space-x-3 px-3 py-2 cursor-pointer rounded-lg text-left transition-colors duration-200"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70"
                 :class="
                   currentPage === item.id
-                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'
+                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                    : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600'
                 "
               >
-                <Icon :icon="item.icon" class="text-lg" />
-                <span class="text-sm font-medium">{{ item.name }}</span>
+                <Icon :icon="item.icon" class="shrink-0 text-lg" />
+                <span class="truncate text-sm font-medium">{{ item.name }}</span>
               </button>
             </li>
           </ul>
@@ -193,8 +199,8 @@ onUnmounted(() => {
       </div>
 
       <!-- 右侧内容区域 -->
-      <div class="flex-1 overflow-y-auto">
-        <div class="p-6">
+      <div class="min-w-0 flex-1 overflow-y-auto">
+        <div class="p-5 sm:p-6">
           <component :is="currentComponent" />
         </div>
       </div>

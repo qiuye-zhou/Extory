@@ -66,7 +66,12 @@ export const getSearchSuggestions = async (
 export const getSearchHistory = async (): Promise<string[]> => {
   try {
     const result = await browser.storage.local.get([SEARCH_HISTORY_KEY])
-    return (result[SEARCH_HISTORY_KEY] as string[]) || []
+    const stored = result[SEARCH_HISTORY_KEY]
+    // 存储可能被旧版本或外部写入污染，这里做一次结构校验
+    if (!Array.isArray(stored)) return []
+    return stored.filter(
+      (item): item is string => typeof item === 'string' && item.trim() !== '',
+    )
   } catch (error) {
     console.error('获取搜索历史失败:', error)
     return []

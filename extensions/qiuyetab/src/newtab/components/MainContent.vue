@@ -187,8 +187,8 @@ const handleSearch = async (query?: string) => {
   const searchText = query || searchQuery.value.trim()
   if (!searchText) return
 
-  // 保存搜索历史
-  await addSearchHistory(searchText)
+  // 搜索历史异步写入，不阻塞跳转
+  void addSearchHistory(searchText)
 
   if (isLikelyUrl(searchText)) {
     const url = searchText.startsWith('http')
@@ -273,6 +273,10 @@ const handleKeydown = (e: KeyboardEvent) => {
   }
 }
 
+// 是否存在覆盖层（设置面板、待办弹窗等），用于避免搜索框抢占焦点
+const hasOverlayOpen = () =>
+  Boolean(document.querySelector('[role="dialog"], .fixed.inset-0'))
+
 // 统一的文档点击处理：关闭推荐 + 空白区域聚焦搜索框
 const handleDocumentClick = (e: MouseEvent) => {
   const target = e.target as HTMLElement
@@ -281,6 +285,9 @@ const handleDocumentClick = (e: MouseEvent) => {
   if (!target.closest('.search-container')) {
     showSuggestions.value = false
   }
+
+  // 有弹层时不要抢焦点，否则会把焦点从弹窗里拽出来
+  if (hasOverlayOpen()) return
 
   // 点击空白区域时聚焦搜索框
   const el = searchInputRef.value
@@ -325,7 +332,7 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
     return
   }
   // 如果有模态框/覆盖层打开（如 TodoList、SettingsPanel），不劫持键盘
-  if (document.querySelector('.fixed.inset-0')) {
+  if (hasOverlayOpen()) {
     return
   }
   // 忽略修饰键、功能键、快捷键
@@ -346,6 +353,7 @@ let focusTimer: ReturnType<typeof setTimeout> | null = null
 const handleWindowFocus = () => {
   if (focusTimer) clearTimeout(focusTimer)
   focusTimer = setTimeout(() => {
+    if (hasOverlayOpen()) return
     const el = searchInputRef.value
     if (el && document.activeElement !== el) {
       el.focus()
@@ -407,35 +415,42 @@ onUnmounted(() => {
         <!-- 时间显示 -->
         <div
           v-if="isSettingsLoaded && showTimeDisplay"
-          class="text-center mb-4"
+          class="mb-5 text-center"
         >
-          <h1 class="text-5xl font-bold text-gray-600 dark:text-gray-300 mb-4">
+          <h1
+            class="mb-3 text-5xl font-bold tracking-tight text-gray-700 tabular-nums sm:text-6xl dark:text-gray-200"
+          >
             {{ currentTime }}
           </h1>
-          <p class="text-xl text-gray-600 dark:text-gray-300 mb-2">
+          <p class="mb-1.5 text-lg text-gray-500 sm:text-xl dark:text-gray-400">
             {{ currentDate }}
           </p>
-          <p class="text-lg text-gray-600 dark:text-gray-300">
+          <p class="text-base text-gray-500 dark:text-gray-400">
             {{ greeting }}！
           </p>
         </div>
 
-        <div class="search-container relative group">
+        <div class="search-container group relative">
           <input
             ref="searchInputRef"
             v-model="searchQuery"
+            aria-label="搜索或输入网址"
+            autocomplete="off"
+            spellcheck="false"
             @keydown="handleKeydown"
             type="text"
             placeholder="搜索或输入网址"
-            class="w-full pl-16 pr-16 py-3 text-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-md border-0 rounded-3xl shadow-xl text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-all duration-500 ease-out"
+            class="w-full rounded-3xl py-3 pr-16 pl-6 text-lg text-gray-700 placeholder-gray-400 transition-all duration-500 ease-out sm:text-xl dark:text-gray-200 dark:placeholder-gray-500"
             style="box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.4)"
             autofocus
           />
 
           <!-- 搜索按钮 -->
           <button
-            @click="() => handleSearch()"
-            class="absolute cursor-pointer right-5 top-1/2 transform -translate-y-1/2 p-2 rounded-full bg-linear-to-r from-blue-300 to-purple-300 dark:from-blue-400 dark:to-purple-400 text-white shadow-lg transition-all duration-300"
+            type="button"
+            aria-label="搜索"
+            class="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer rounded-full bg-linear-to-r from-blue-500 to-violet-500 p-2.5 text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:from-blue-600 hover:to-violet-600 hover:shadow-blue-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 active:scale-95"
+            @click="handleSearch()"
           >
             <Icon icon="mdi:magnify" class="text-xl" />
           </button>
@@ -444,77 +459,88 @@ onUnmounted(() => {
           <Transition name="suggestions">
             <div
               v-if="showSuggestions"
-              class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden z-20 border border-gray-100 dark:border-gray-700 max-h-72"
+              class="absolute top-full right-0 left-0 z-20 mt-2 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800"
             >
-              <div class="p-2 overflow-y-auto max-h-62">
-                <button
+              <div class="max-h-72 overflow-y-auto p-2" role="listbox">
+                <div
                   v-for="(suggestion, index) in suggestions"
                   :key="suggestion.text"
+                  role="option"
+                  :aria-selected="selectedSuggestionIndex === index"
                   :data-suggestion-index="index"
-                  @click="handleSearch(suggestion.text)"
-                  @mouseenter="selectedSuggestionIndex = index"
-                  class="w-full flex items-center px-3 py-2 rounded-xl text-left transition-all duration-200"
-                  :class="[
+                  class="group/row flex items-center rounded-xl pr-1 transition-colors duration-150"
+                  :class="
                     selectedSuggestionIndex === index
-                      ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                      : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700',
-                  ]"
+                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                      : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/70'
+                  "
+                  @mouseenter="selectedSuggestionIndex = index"
                 >
-                  <Icon
-                    :icon="
-                      suggestion.type === 'history'
-                        ? 'mdi:history'
-                        : 'mdi:trending-up'
-                    "
-                    class="w-5 h-5 mr-3"
-                    :class="
-                      suggestion.type === 'history'
-                        ? 'text-gray-400'
-                        : 'text-orange-400'
-                    "
-                  />
-                  <span class="flex-1 text-base">{{ suggestion.text }}</span>
                   <button
-                    v-if="suggestion.type === 'history'"
-                    @click.stop="handleRemoveHistory(suggestion.text)"
-                    class="p-1 rounded-lg opacity-0 hover:opacity-100 transition-opacity duration-200 hover:bg-red-50 dark:hover:bg-red-900/30"
-                    title="删除历史记录"
+                    type="button"
+                    class="flex min-w-0 flex-1 items-center px-3 py-2 text-left focus-visible:outline-none"
+                    :tabindex="selectedSuggestionIndex === index ? 0 : -1"
+                    @click="handleSearch(suggestion.text)"
                   >
                     <Icon
-                      icon="mdi:trash-can"
-                      class="w-4 h-4 text-gray-400 hover:text-red-500"
+                      :icon="
+                        suggestion.type === 'history'
+                          ? 'mdi:history'
+                          : 'mdi:trending-up'
+                      "
+                      class="mr-3 h-5 w-5 shrink-0"
+                      :class="
+                        suggestion.type === 'history'
+                          ? 'text-gray-400'
+                          : 'text-orange-400'
+                      "
                     />
+                    <span class="flex-1 truncate text-[15px]">{{
+                      suggestion.text
+                    }}</span>
                   </button>
-                </button>
+                  <button
+                    v-if="suggestion.type === 'history'"
+                    type="button"
+                    class="shrink-0 rounded-lg p-1.5 text-gray-400 opacity-0 transition hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60 group-hover/row:opacity-100 dark:hover:bg-red-900/30"
+                    title="删除历史记录"
+                    aria-label="删除这条搜索历史"
+                    @click.stop="handleRemoveHistory(suggestion.text)"
+                  >
+                    <Icon icon="mdi:trash-can" class="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </Transition>
         </div>
 
         <!-- 常用网站快捷方式 -->
-        <div class="flex items-center justify-center gap-4 mt-8 flex-wrap">
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-5">
           <div
             v-for="(site, index) in favoriteSites"
             :key="site.id"
             draggable="true"
+            class="group/site flex cursor-pointer flex-col items-center gap-2 transition-all duration-150"
+            :class="[
+              dragIndex === index ? 'scale-90 opacity-40' : '',
+              dragOverIndex === index && dragIndex !== index
+                ? '-translate-y-1 scale-110'
+                : '',
+            ]"
             @dragstart="onDragStart(index)"
             @dragover="(e: DragEvent) => onDragOver(e, index)"
             @dragleave="onDragLeave"
             @drop="onDrop(index)"
             @dragend="onDragEnd"
-            class="flex flex-col items-center gap-2 group/site cursor-pointer transition-all duration-150"
-            :class="[
-              dragIndex === index ? 'opacity-40 scale-90' : '',
-              dragOverIndex === index && dragIndex !== index
-                ? 'scale-110 -translate-y-1'
-                : '',
-            ]"
           >
-            <div
-              class="w-12 h-12 rounded-xl bg-white/80 dark:bg-gray-700/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-600/50 flex items-center justify-center shadow-md group-hover/site:shadow-lg group-hover/site:scale-110 group-hover/site:border-gray-300 dark:group-hover/site:border-gray-500 transition-all duration-200 overflow-hidden"
+            <button
+              type="button"
+              :aria-label="`打开 ${site.name}`"
+              class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-gray-200/60 bg-white/80 shadow-md backdrop-blur-sm transition-all duration-200 group-hover/site:scale-105 group-hover/site:border-gray-300 group-hover/site:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:border-gray-600/60 dark:bg-gray-700/80 dark:group-hover/site:border-gray-500"
               :class="[
                 dragOverIndex === index && dragIndex !== index
-                  ? 'ring-2 ring-blue-400 dark:ring-blue-500 border-blue-400 dark:border-blue-500'
+                  ? 'border-blue-400 ring-2 ring-blue-400 dark:border-blue-500 dark:ring-blue-500'
                   : '',
               ]"
               @click="openSite(site.url)"
@@ -526,7 +552,8 @@ onUnmounted(() => {
                 "
                 :src="site.favicon"
                 :alt="site.name"
-                class="w-6 h-6"
+                class="h-6 w-6"
+                loading="lazy"
                 @error="onFaviconError(site.favicon)"
               />
               <Icon
@@ -534,33 +561,37 @@ onUnmounted(() => {
                 :icon="site.favicon"
                 class="text-xl text-gray-600 dark:text-gray-300"
               />
-            </div>
-            <span
-              class="text-xs text-gray-500 dark:text-gray-400 group-hover/site:text-gray-700 dark:group-hover/site:text-gray-200 transition-colors duration-200 max-w-14 truncate"
+            </button>
+            <button
+              type="button"
+              class="block w-16 truncate text-center text-xs text-gray-500 transition-colors duration-200 group-hover/site:text-gray-800 focus-visible:outline-none dark:text-gray-400 dark:group-hover/site:text-gray-200"
+              :title="site.name"
               @click="openSite(site.url)"
             >
               {{ site.name }}
-            </span>
+            </button>
           </div>
           <!-- 添加快捷方式按钮 -->
-          <button
-            @click="$emit('openFavoriteSettings')"
-            class="flex flex-col items-center gap-2 group/add cursor-pointer"
-          >
-            <div
-              class="w-12 h-12 rounded-xl bg-white/50 dark:bg-gray-700/50 backdrop-blur-sm border-2 border-dashed border-gray-300/70 dark:border-gray-600/70 flex items-center justify-center group-hover/add:border-blue-400 dark:group-hover/add:border-blue-500 group-hover/add:bg-blue-50/50 dark:group-hover/add:bg-blue-900/20 transition-all duration-200"
+          <div class="group/add flex flex-col items-center gap-2">
+            <button
+              type="button"
+              aria-label="添加常用网站"
+              class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-dashed border-gray-300/70 bg-white/50 backdrop-blur-sm transition-all duration-200 group-hover/add:border-blue-400 group-hover/add:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:border-gray-600/70 dark:bg-gray-700/50 dark:group-hover/add:border-blue-500 dark:group-hover/add:bg-blue-900/20"
+              @click="$emit('openFavoriteSettings')"
             >
               <Icon
                 icon="mdi:plus"
-                class="text-xl text-gray-400 dark:text-gray-500 group-hover/add:text-blue-500 dark:group-hover/add:text-blue-400 transition-colors duration-200"
+                class="text-xl text-gray-400 transition-colors duration-200 group-hover/add:text-blue-500 dark:text-gray-500 dark:group-hover/add:text-blue-400"
               />
-            </div>
-            <span
-              class="text-xs text-gray-400 dark:text-gray-500 group-hover/add:text-blue-500 dark:group-hover/add:text-blue-400 transition-colors duration-200"
+            </button>
+            <button
+              type="button"
+              class="block w-16 text-center text-xs text-gray-400 transition-colors duration-200 group-hover/add:text-blue-500 focus-visible:outline-none dark:text-gray-500 dark:group-hover/add:text-blue-400"
+              @click="$emit('openFavoriteSettings')"
             >
               添加
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
       </div>
     </Transition>
@@ -568,41 +599,41 @@ onUnmounted(() => {
 </template>
 <style scoped>
 /* 搜索框玻璃效果 */
-.group input {
+.search-container input {
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.95) 0%,
     rgba(255, 255, 255, 0.85) 100%
   );
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   outline: none;
 }
 
 /* 深色模式搜索框 */
-.dark .group input {
+.dark .search-container input {
   background: linear-gradient(
     135deg,
     rgba(31, 41, 55, 0.95) 0%,
     rgba(31, 41, 55, 0.85) 100%
   );
-  border: 1px solid rgba(75, 85, 99, 0.3);
+  border: 1px solid rgba(75, 85, 99, 0.35);
 }
 
-/* 去掉输入框聚焦时的默认边框 */
-.group input:focus {
+/* 聚焦时给出清晰但克制的边界反馈 */
+.search-container input:focus {
   outline: none;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-color: rgba(96, 165, 250, 0.7);
+  box-shadow:
+    0 10px 40px -10px rgba(0, 0, 0, 0.4),
+    0 0 0 4px rgba(96, 165, 250, 0.18);
 }
 
-.dark .group input:focus {
-  border: 1px solid rgba(75, 85, 99, 0.6);
-}
-
-/* 时间数字动画 */
-h1 {
-  font-feature-settings: 'tnum';
-  transition: all 0.3s ease;
+.dark .search-container input:focus {
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow:
+    0 10px 40px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 4px rgba(96, 165, 250, 0.16);
 }
 
 /* 搜索栏位置切换动画 */

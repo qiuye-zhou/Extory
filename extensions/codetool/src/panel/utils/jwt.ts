@@ -93,17 +93,15 @@ export function getJwtExpiry(payload: unknown): {
   const iat = typeof p.iat === 'number' ? p.iat : undefined
   const now = Math.floor(Date.now() / 1000)
   let status = '无 exp 字段'
-  if (exp != null) {
-    if (exp < now) {
-      const ago = formatDuration(now - exp)
-      status = `已过期（${ago}）`
-    } else {
-      const left = formatDuration(exp - now)
-      status = `有效，剩余 ${left}`
-    }
-  }
   if (nbf != null && nbf > now) {
-    status = `生效中，还有 ${formatDuration(nbf - now)} 生效`
+    // nbf 优先：即使 exp 已过期，token 当前也不可用
+    status = `尚未生效，${formatDuration(nbf - now)}后可用`
+  } else if (exp != null) {
+    if (exp < now) {
+      status = `已过期（${formatDuration(now - exp)}前）`
+    } else {
+      status = `有效，剩余 ${formatDuration(exp - now)}`
+    }
   }
   return { exp, nbf, iat, status }
 }

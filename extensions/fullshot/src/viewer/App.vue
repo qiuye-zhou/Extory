@@ -77,7 +77,6 @@ const docHeightCss = ref(0)
 const { initTheme, disposeTheme } = useTheme()
 
 let tiles: LoadedTile[] = []
-let previewDpi = 100
 let buildToken = 0
 let buildTimer: ReturnType<typeof setTimeout> | undefined
 let toastTimer: ReturnType<typeof setTimeout> | undefined
@@ -85,15 +84,30 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined
 const activePages = computed(() => pages.value.filter((page) => !page.removed))
 const deletedPages = computed(() => pages.value.filter((page) => page.removed))
 const docHeightLabel = computed(() => Math.round(docHeightCss.value))
+const pageAspect = computed(() => {
+  const size = PAGE_SIZES[settings.size]
+  return settings.orientation === 'landscape'
+    ? size.height / size.width
+    : size.width / size.height
+})
 
+// 只有会改变分页边界的设置才需要重新分页；
+// 清晰度只影响导出、页眉页脚只影响绘制内容，均不重置页面编辑。
 watch(
-  settings,
+  () => [settings.size, settings.orientation, settings.margin],
   () => {
     if (!job.value) return
-    rebuildPages()
+    refreshPages()
     schedulePreview()
   },
-  { deep: true },
+)
+
+watch(
+  () => [settings.header, settings.footer],
+  () => {
+    if (!job.value) return
+    schedulePreview()
+  },
 )
 
 onMounted(() => {
@@ -105,8 +119,7 @@ onBeforeUnmount(() => {
   disposeTheme()
   if (buildTimer !== undefined) clearTimeout(buildTimer)
   if (toastTimer !== undefined) clearTimeout(toastTimer)
-  for (const tile of tiles) tile.bitmap.close()
-  tiles = []
+  disposeTiles()
 })
 
 async function load() {
@@ -143,15 +156,20 @@ async function load() {
     // 释放 dataURL 字符串，只保留标题等元信息
     job.value = { ...captured, tiles: [] }
 
-    previewDpi = (PREVIEW_WIDTH / getMetrics(100).pageW) * 100
-
-    rebuildPages()
+    refreshPages({ force: true })
     await buildPreviews()
   } catch (err) {
     loadError.value = (err as Error)?.message || '加载截图失败'
+    // 加载中途失败时释放已解码的位图，避免内存滞留
+    disposeTiles()
   } finally {
     loading.value = false
   }
+}
+
+function disposeTiles() {
+  for (const tile of tiles) tile.bitmap.close()
+  tiles = []
 }
 
 async function decodeTiles(captured: CaptureTile[]) {
@@ -244,24 +262,48 @@ function getMetrics(dpi: number): PageMetrics {
   }
 }
 
-function rebuildPages() {
+/**
+ * 重新计算分页边界。
+ * 若分页结果与当前一致（例如只切了页眉开关），保留页面上的旋转 / 删除状态，
+ * 避免用户编辑被无关设置重置。
+ */
+function refreshPages(options: { force?: boolean } = {}) {
   const { sliceCss } = getMetrics(settings.dpi)
   const total = Math.max(
     1,
     Math.min(300, Math.ceil(docHeightCss.value / Math.max(1, sliceCss) - 1e-6)),
   )
-
-  pages.value = Array.from({ length: total }, (_, index): PageItem => {
+  const next = Array.from({ length: total }, (_, index) => {
     const start = index * sliceCss
+    return { start, end: Math.min(docHeightCss.value, start + sliceCss) }
+  })
+
+  if (!options.force && isSamePagination(next)) return
+
+  const previous = pages.value
+  pages.value = next.map(({ start, end }, index): PageItem => {
+    const old = previous[index]
     return {
       id: `page-${index}`,
       start,
-      end: Math.min(docHeightCss.value, start + sliceCss),
-      rotate: 0,
-      removed: false,
+      end,
+      rotate: options.force ? 0 : (old?.rotate ?? 0),
+      removed: options.force ? false : (old?.removed ?? false),
     }
   })
   previews.value = {}
+}
+
+function isSamePagination(next: { start: number; end: number }[]): boolean {
+  if (next.length !== pages.value.length) return false
+  return next.every((page, index) => {
+    const old = pages.value[index]
+    return (
+      old !== undefined &&
+      Math.abs(page.start - old.start) < 0.5 &&
+      Math.abs(page.end - old.end) < 0.5
+    )
+  })
 }
 
 function schedulePreview() {
@@ -284,7 +326,7 @@ async function buildPreviews() {
       const page = list[index]
       const canvas = renderPage(
         page,
-        previewDpi,
+        settings.dpi,
         PREVIEW_WIDTH,
         index + 1,
         list.length,
@@ -515,7 +557,15 @@ async function exportPdf() {
 
   try {
     const dpi = settings.dpi
-    const pageW = getMetrics(dpi).pageW
+    const metrics = getMetrics(dpi)
+    const pageW = metrics.pageW
+    // 分页图片全部驻留内存，先做一次体量预估，避免浏览器标签页直接崩溃
+    const pixelBudget = pageW * metrics.pageH * list.length
+    if (pixelBudget > 300_000_000) {
+      showToast('页数过多或清晰度过高，请降低 DPI 后重试')
+      return
+    }
+
     const pdfPages: PdfImagePage[] = []
 
     for (let index = 0; index < list.length; index++) {
@@ -646,26 +696,39 @@ function reload() {
 </script>
 
 <template>
-  <div class="flex h-screen flex-col bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
+  <div
+    class="flex h-screen flex-col bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+  >
     <header
-      class="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4"
+      class="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/90"
     >
       <img :src="logoMark" alt="FullShot" class="h-8 w-8 shrink-0" />
       <div class="min-w-0">
-        <h1 class="truncate text-sm font-semibold">整页截图 · PDF 预览</h1>
-        <p class="truncate text-[11px] text-neutral-400 dark:text-neutral-500">
-          {{ job?.title }}<span v-if="job?.url"> · {{ job.url }}</span>
+        <h1 class="truncate text-sm font-semibold tracking-tight">
+          整页截图 · PDF 预览
+        </h1>
+        <p
+          class="truncate text-[11px] text-neutral-500 dark:text-neutral-400"
+          :title="job?.url"
+        >
+          {{ job?.title || '未命名页面' }}
+          <span v-if="job?.url" class="text-neutral-400 dark:text-neutral-500">
+            · {{ job.url }}
+          </span>
         </p>
       </div>
 
       <div class="ml-auto flex shrink-0 items-center gap-2">
-        <span class="hidden text-[11px] text-neutral-400 dark:text-neutral-500 md:inline">
-          {{ docHeightLabel }} px 高 · {{ pages.length }} 页
+        <span
+          class="hidden text-[11px] text-neutral-500 tabular-nums md:inline dark:text-neutral-400"
+        >
+          {{ docHeightLabel }} px 高 · {{ activePages.length }} 页
         </span>
+        <span class="mx-1 hidden h-5 w-px bg-neutral-200 md:block dark:bg-neutral-800" />
         <ThemeToggle />
         <button
           type="button"
-          class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 transition hover:border-neutral-300 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-600 transition hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:focus-visible:ring-neutral-100/70"
           :disabled="exporting || building || !tilesReady"
           @click="exportPng"
         >
@@ -673,7 +736,7 @@ function reload() {
         </button>
         <button
           type="button"
-          class="rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
+          class="rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:focus-visible:ring-neutral-100/40 dark:focus-visible:ring-offset-neutral-900"
           :disabled="exporting || building || !tilesReady"
           @click="exportPdf"
         >
@@ -684,21 +747,25 @@ function reload() {
 
     <div
       v-if="loading"
-      class="flex flex-1 flex-col items-center justify-center gap-4 bg-neutral-50 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400"
+      class="flex flex-1 flex-col items-center justify-center gap-4 bg-neutral-50 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
+      role="status"
+      aria-live="polite"
     >
       <span
-        class="h-8 w-8 animate-spin rounded-full border-2 border-neutral-200 dark:border-neutral-700 border-t-neutral-900 dark:border-t-neutral-100"
+        class="h-8 w-8 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-900 dark:border-neutral-700 dark:border-t-neutral-100"
       />
       <p class="text-sm">{{ loadingText }}</p>
-      <p class="text-[11px] text-neutral-400 dark:text-neutral-500">长页面需要逐屏解码，请稍候</p>
+      <p class="text-[11px] text-neutral-400 dark:text-neutral-500">
+        长页面需要逐屏解码，请稍候
+      </p>
     </div>
 
     <div
       v-else-if="loadError"
-      class="flex flex-1 flex-col items-center justify-center gap-3 bg-neutral-50 dark:bg-neutral-900 px-6 text-center"
+      class="flex flex-1 flex-col items-center justify-center gap-3 bg-neutral-50 px-6 text-center dark:bg-neutral-900"
     >
       <div
-        class="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+        class="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
       >
         <svg
           viewBox="0 0 24 24"
@@ -712,13 +779,17 @@ function reload() {
           <circle cx="12" cy="12" r="9" />
         </svg>
       </div>
-      <p class="text-sm font-medium text-neutral-800 dark:text-neutral-200">无法打开截图</p>
-      <p class="max-w-md text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+      <p class="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+        无法打开截图
+      </p>
+      <p
+        class="max-w-md text-xs leading-relaxed text-neutral-500 dark:text-neutral-400"
+      >
         {{ loadError }}
       </p>
       <button
         type="button"
-        class="mt-1 rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
+        class="mt-1 rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-2 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
         @click="reload"
       >
         重新加载
@@ -735,18 +806,22 @@ function reload() {
       />
 
       <main class="min-w-0 flex-1 overflow-y-auto">
-        <div class="mx-auto w-full max-w-6xl px-6 py-6">
+        <div class="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
           <div
-            class="mb-4 flex items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400"
+            class="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400"
           >
-            <span class="h-1.5 w-1.5 rounded-full bg-neutral-900 dark:bg-neutral-100" />
-            已按 {{ settings.size.toUpperCase() }} 分页，超长内容会进入下一页
+            <span
+              class="h-1.5 w-1.5 rounded-full bg-neutral-900 dark:bg-neutral-100"
+            />
+            <span>
+              已按 {{ settings.size.toUpperCase() }} 分页，超长内容会进入下一页
+            </span>
             <span
               v-if="building"
-              class="ml-auto flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400"
+              class="ml-auto flex items-center gap-1.5 text-neutral-600 dark:text-neutral-300"
             >
               <span
-                class="h-3 w-3 animate-spin rounded-full border border-neutral-300 dark:border-neutral-700 border-t-neutral-900 dark:border-t-neutral-100"
+                class="h-3 w-3 animate-spin rounded-full border border-neutral-300 border-t-neutral-900 dark:border-neutral-700 dark:border-t-neutral-100"
               />
               生成预览…
             </span>
@@ -762,6 +837,7 @@ function reload() {
               :preview="previews[page.id]"
               :index="index + 1"
               :total="activePages.length"
+              :aspect="pageAspect"
               @rotate="rotatePage(page)"
               @remove="removePage(page)"
             />
@@ -769,7 +845,7 @@ function reload() {
 
           <div v-if="deletedPages.length" class="mt-8">
             <h3
-              class="mb-2 text-[11px] font-semibold tracking-wider text-neutral-400 dark:text-neutral-500 uppercase"
+              class="mb-2 text-[11px] font-semibold tracking-wider text-neutral-400 uppercase dark:text-neutral-500"
             >
               已删除的页面
             </h3>
@@ -778,7 +854,7 @@ function reload() {
                 v-for="page in deletedPages"
                 :key="page.id"
                 type="button"
-                class="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-xs text-neutral-500 dark:text-neutral-400 transition hover:border-neutral-900 dark:hover:border-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100"
+                class="rounded-lg border border-dashed border-neutral-300 bg-white px-3 py-1.5 text-xs text-neutral-500 transition hover:border-neutral-900 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-300 dark:hover:text-neutral-100"
                 @click="restorePage(page)"
               >
                 恢复第 {{ pages.indexOf(page) + 1 }} 页
@@ -786,7 +862,9 @@ function reload() {
             </div>
           </div>
 
-          <p class="mt-8 text-center text-[11px] text-neutral-400 dark:text-neutral-500">
+          <p
+            class="mt-8 text-center text-[11px] text-neutral-400 dark:text-neutral-500"
+          >
             截图已自动处理懒加载图片与固定头部；如需调整分页，请使用左侧设置。
           </p>
         </div>
@@ -796,12 +874,18 @@ function reload() {
     <div
       v-if="exporting"
       class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-sm"
+      role="status"
+      aria-live="polite"
     >
-      <div class="w-72 rounded-2xl bg-white dark:bg-neutral-800 p-6 text-center shadow-xl">
+      <div
+        class="w-72 rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-neutral-800"
+      >
         <span
-          class="mx-auto block h-8 w-8 animate-spin rounded-full border-2 border-neutral-200 dark:border-neutral-700 border-t-neutral-900 dark:border-t-neutral-100"
+          class="mx-auto block h-8 w-8 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-900 dark:border-neutral-700 dark:border-t-neutral-100"
         />
-        <p class="mt-4 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+        <p
+          class="mt-4 text-sm font-medium text-neutral-800 dark:text-neutral-200"
+        >
           {{ exportText || '正在导出…' }}
         </p>
         <p class="mt-1 text-[11px] text-neutral-400 dark:text-neutral-500">
@@ -813,7 +897,9 @@ function reload() {
     <Transition name="fade">
       <div
         v-if="toast"
-        class="fixed bottom-6 left-1/2 z-50 -tranneutral-x-1/2 rounded-full bg-neutral-900/90 dark:bg-neutral-700/95 px-4 py-2 text-xs text-white shadow-lg"
+        class="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-neutral-900/90 px-4 py-2 text-xs text-white shadow-lg backdrop-blur-sm dark:bg-neutral-700/95"
+        role="status"
+        aria-live="polite"
       >
         {{ toast }}
       </div>

@@ -31,8 +31,8 @@ export const PAGE_SIZES: Record<
 > = {
   a4: { label: 'A4 (210 × 297mm)', width: 210, height: 297 },
   a3: { label: 'A3 (297 × 420mm)', width: 297, height: 420 },
-  letter: { label: 'Letter (216 × 279mm)', width: 215.9, height: 279.4 },
-  legal: { label: 'Legal (216 × 356mm)', width: 215.9, height: 355.6 },
+  letter: { label: 'Letter (215.9 × 279.4mm)', width: 215.9, height: 279.4 },
+  legal: { label: 'Legal (215.9 × 355.6mm)', width: 215.9, height: 355.6 },
 }
 
 export const DEFAULT_SETTINGS: Settings = {

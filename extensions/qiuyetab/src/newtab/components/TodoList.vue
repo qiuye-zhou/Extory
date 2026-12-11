@@ -108,8 +108,11 @@ const handleExport = () => {
   const a = document.createElement('a')
   a.href = url
   a.download = `todos-${new Date().toISOString().slice(0, 10)}.md`
+  document.body.appendChild(a)
   a.click()
-  URL.revokeObjectURL(url)
+  a.remove()
+  // 立即 revoke 会让部分浏览器中断下载，延迟释放
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
 const importFileRef = ref<HTMLInputElement | null>(null)
@@ -179,37 +182,42 @@ onUnmounted(() => {
     <Transition name="modal">
       <div
         v-if="isOpen"
-        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-label="待办事项"
         @click.self="emit('close')"
       >
         <div
-          class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg flex flex-col max-h-[80vh]"
+          class="flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-xl dark:bg-gray-800"
           @click.stop
         >
           <!-- 头部 -->
           <div class="flex items-center justify-between p-5 pb-3">
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 items-center gap-2">
               <Icon
                 icon="mdi:clipboard-check-outline"
-                class="text-xl text-blue-500"
+                class="shrink-0 text-xl text-blue-500"
               />
               <h3
-                class="text-lg font-semibold text-gray-800 dark:text-gray-200"
+                class="truncate text-lg font-semibold text-gray-800 dark:text-gray-200"
               >
                 待办事项
               </h3>
               <span
                 v-if="activeCount > 0"
-                class="text-xs bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full"
+                class="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-xs tabular-nums text-blue-600 dark:bg-blue-900/40 dark:text-blue-400"
               >
                 {{ activeCount }} 项未完成
               </span>
             </div>
-            <div class="flex items-center gap-1">
+            <div class="flex shrink-0 items-center gap-1">
               <button
-                @click="handleImportClick"
+                type="button"
+                aria-label="导入 Markdown"
                 title="导入 Markdown"
-                class="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
+                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
+                @click="handleImportClick"
               >
                 <Icon
                   icon="mdi:import"
@@ -217,9 +225,11 @@ onUnmounted(() => {
                 />
               </button>
               <button
-                @click="handleExport"
+                type="button"
+                aria-label="导出 Markdown"
                 title="导出 Markdown"
-                class="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
+                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
+                @click="handleExport"
               >
                 <Icon
                   icon="mdi:export"
@@ -227,8 +237,10 @@ onUnmounted(() => {
                 />
               </button>
               <button
+                type="button"
+                aria-label="关闭待办事项"
+                class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
                 @click="emit('close')"
-                class="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
               >
                 <Icon
                   icon="mdi:close"

@@ -41,10 +41,10 @@ export function urlDecode(str: string): string {
   try {
     return decodeURIComponent(input)
   } catch {
-    // 兜底：用 unescape 处理裸 % 序列
+    // 兜底：把不完整/非法的 % 序列按字面量处理，避免整段解码失败
+    const repaired = input.replace(/%(?![0-9a-fA-F]{2})/g, '%25')
     try {
-      // eslint-disable-next-line no-deprecated
-      return decodeURIComponent(unescape(input))
+      return decodeURIComponent(repaired)
     } catch {
       throw new Error('无效的 URL 编码字符串')
     }
@@ -88,6 +88,12 @@ export function unicodeDecode(str: string): string {
       cp = parseInt(m[4], 8)
     } else {
       // 理论上不会走到这里，但为了类型安全
+      continue
+    }
+    // JSON/Unicode 允许的最大码点是 0x10FFFF，超出会抛 RangeError
+    if (!Number.isFinite(cp) || cp < 0 || cp > 0x10ffff) {
+      result += m[0]
+      last = re.lastIndex
       continue
     }
     result += String.fromCodePoint(cp)
@@ -164,7 +170,7 @@ export function hexDecode(str: string): string {
   if (cleaned.length === 0) return ''
   const bytes = new Uint8Array(cleaned.length / 2)
   for (let i = 0; i < bytes.length; i++) {
-    bytes[i] = parseInt(cleaned.substr(i * 2, 2), 16)
+    bytes[i] = parseInt(cleaned.slice(i * 2, i * 2 + 2), 16)
   }
   return new TextDecoder('utf-8', { fatal: false }).decode(bytes)
 }

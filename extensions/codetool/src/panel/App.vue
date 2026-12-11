@@ -83,8 +83,16 @@ const tabs = [
 ]
 
 // 当前激活的标签
-const savedTab = localStorage.getItem('codetool:tab') || 'base64'
+const savedTab = (() => {
+  try {
+    return localStorage.getItem('codetool:tab') || 'base64'
+  } catch {
+    return 'base64'
+  }
+})()
 const activeId = ref(tabs.some((t) => t.id === savedTab) ? savedTab : 'base64')
+
+const tabItems = computed(() => tabs.map(({ id, label }) => ({ id, label })))
 
 const current = computed(
   () => tabs.find((t) => t.id === activeId.value) ?? tabs[0]!,
@@ -94,7 +102,13 @@ function selectTab(id: string) {
   activeId.value = id
 }
 
-watch(activeId, (val) => localStorage.setItem('codetool:tab', val))
+watch(activeId, (val) => {
+  try {
+    localStorage.setItem('codetool:tab', val)
+  } catch {
+    // 隐私模式等场景下 localStorage 不可写，忽略即可
+  }
+})
 
 onMounted(() => {
   initTheme()
@@ -121,17 +135,21 @@ function onKeydown(e: KeyboardEvent) {
 
 <template>
   <div
-    class="h-full flex flex-col bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100"
+    class="flex h-full flex-col bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
   >
     <!-- 顶栏 -->
     <header
-      class="flex h-14 shrink-0 items-center gap-3 px-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
+      class="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/90"
     >
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <img :src="logoMark" alt="CodeTool" class="h-8 w-8 shrink-0" />
         <div class="flex flex-col leading-none">
-          <span class="text-sm font-semibold">CodeTool</span>
-          <span class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">编码工具面板</span>
+          <span class="text-sm font-semibold tracking-tight">CodeTool</span>
+          <span
+            class="mt-0.5 text-[11px] text-neutral-400 dark:text-neutral-500"
+          >
+            编码工具面板
+          </span>
         </div>
       </div>
       <div class="flex-1" />
@@ -139,14 +157,10 @@ function onKeydown(e: KeyboardEvent) {
     </header>
 
     <!-- 标签栏 -->
-    <TabBar
-      :tabs="tabs.map((t) => ({ id: t.id, label: t.label }))"
-      :active-id="activeId"
-      @select="selectTab"
-    />
+    <TabBar :tabs="tabItems" :active-id="activeId" @select="selectTab" />
 
     <!-- 内容区 -->
-    <main class="flex-1 min-h-0 overflow-hidden">
+    <main class="min-h-0 flex-1 overflow-hidden">
       <Transition name="fade" mode="out-in">
         <component :is="current.component" :key="current.id" />
       </Transition>
@@ -154,17 +168,19 @@ function onKeydown(e: KeyboardEvent) {
 
     <!-- 底栏快捷键提示 -->
     <footer
-      class="shrink-0 px-3 h-7 text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-3 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
+      class="flex h-7 shrink-0 items-center gap-3 overflow-x-auto border-t border-neutral-200 bg-white px-3 text-[11px] text-neutral-400 whitespace-nowrap dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-500"
     >
       <span><kbd>Alt+1~9</kbd> 切换标签</span>
-      <span class="hidden md:inline"
-        ><kbd>Ctrl+Enter</kbd> 编码 · <kbd>Ctrl+Shift+Enter</kbd> 解码</span
-      >
-      <span class="hidden md:inline"
-        ><kbd>Ctrl+Shift+S</kbd> 交换 · <kbd>Ctrl+Shift+C</kbd> 复制 ·
-        <kbd>Ctrl+Shift+L</kbd> 清空</span
-      >
-      <span class="flex-1 text-right">{{ current.label }}</span>
+      <span class="hidden md:inline">
+        <kbd>Ctrl+Enter</kbd> 编码 · <kbd>Ctrl+Shift+Enter</kbd> 解码
+      </span>
+      <span class="hidden md:inline">
+        <kbd>Ctrl+Shift+S</kbd> 交换 · <kbd>Ctrl+Shift+C</kbd> 复制 ·
+        <kbd>Ctrl+Shift+L</kbd> 清空
+      </span>
+      <span class="ml-auto text-neutral-500 dark:text-neutral-400">
+        {{ current.label }}
+      </span>
     </footer>
   </div>
 </template>
@@ -173,7 +189,8 @@ function onKeydown(e: KeyboardEvent) {
 kbd {
   display: inline-block;
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
   background: rgba(212, 212, 212, 0.4);
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
@@ -181,6 +198,7 @@ kbd {
 }
 
 .dark kbd {
+  border-color: rgba(255, 255, 255, 0.06);
   background: rgba(82, 82, 82, 0.4);
 }
 </style>

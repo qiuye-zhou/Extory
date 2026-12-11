@@ -12,24 +12,27 @@ const formattedBuildTime = computed(() =>
   new Date(buildTime.value).toLocaleDateString('zh-CN'),
 )
 
-const emit = defineEmits(['openSite'])
+const AUTHOR_URL = 'https://github.com/qiuye-zhou'
+
+const emit = defineEmits<{ openSite: [url: string] }>()
 </script>
 <template>
-  <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+  <div class="border-t border-gray-200/80 p-4 dark:border-gray-700/80">
     <div
-      class="flex items-center justify-center text-xs text-gray-500 dark:text-gray-400"
+      class="flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-gray-400"
     >
-      <span
-        class="flex items-center cursor-pointer"
-        @click="emit('openSite', 'https://github.com/qiuye-zhou')"
+      <button
+        type="button"
+        class="flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:text-gray-200"
+        @click="emit('openSite', AUTHOR_URL)"
       >
-        <Icon icon="mdi:github" class="mr-1" />
+        <Icon icon="mdi:github" />
         秋叶
-      </span>
-      <span class="mx-2">|</span>
-      <span>v{{ appVersion }}</span>
-      <span class="mx-2">|</span>
-      <span>{{ formattedBuildTime }}</span>
+      </button>
+      <span class="text-gray-300 dark:text-gray-600">|</span>
+      <span class="tabular-nums">v{{ appVersion }}</span>
+      <span class="text-gray-300 dark:text-gray-600">|</span>
+      <span class="tabular-nums">{{ formattedBuildTime }}</span>
     </div>
   </div>
 </template>
