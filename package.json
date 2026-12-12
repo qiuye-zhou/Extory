@@ -11,7 +11,7 @@
   "scripts": {
     "build": "pnpm --filter @extory/shared --filter @extory/combined run build",
     "build:shared": "pnpm --filter @extory/shared build",
-    "build:combined": "pnpm --filter @extory/combined build",
+    "build:combined": "pnpm --filter @extory/shared --filter @extory/combined run build",
     "build:qiuyetab": "pnpm --filter @extory/shared --filter @extory/qiuyetab run build",
     "build:fullshot": "pnpm --filter @extory/shared --filter @extory/fullshot run build",
     "build:codetool": "pnpm --filter @extory/shared --filter @extory/codetool run build",
