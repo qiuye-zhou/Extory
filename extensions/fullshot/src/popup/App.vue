@@ -113,12 +113,12 @@ async function updateHistoryLimit() {
 </script>
 
 <template>
-  <div class="w-80 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
+  <div class="w-80 bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
     <div class="flex items-center gap-3 px-4 pt-4">
       <img :src="logoMark" alt="FullShot" class="h-9 w-9 shrink-0" />
       <div>
         <h1 class="text-sm font-semibold leading-tight">FullShot</h1>
-        <p class="text-[11px] text-neutral-400 dark:text-neutral-500">
+        <p class="text-[11px] text-gray-400 dark:text-gray-500">
           整页截图 → 预览编辑 → 导出 PDF
         </p>
       </div>
@@ -128,7 +128,7 @@ async function updateHistoryLimit() {
     <div class="px-4 pt-4">
       <button
         type="button"
-        class="w-full rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300 dark:focus-visible:ring-neutral-100/40 dark:focus-visible:ring-offset-neutral-900"
+        class="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-700 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 dark:focus-visible:ring-gray-100/70"
         :disabled="busy"
         @click="startCapture"
       >
@@ -137,7 +137,7 @@ async function updateHistoryLimit() {
 
       <button
         type="button"
-        class="mt-2 w-full rounded-xl border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-600 transition hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:focus-visible:ring-neutral-100/70"
+        class="mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:text-gray-100 dark:focus-visible:ring-gray-100/70"
         :disabled="!jobTitle"
         :title="jobTitle || undefined"
         @click="openLast"
@@ -147,16 +147,16 @@ async function updateHistoryLimit() {
         </span>
       </button>
 
-      <div class="mt-2 rounded-xl border border-neutral-200 dark:border-neutral-700">
+      <div class="mt-2 rounded-xl border border-gray-200 dark:border-gray-800">
         <button
           type="button"
-          class="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300 transition hover:bg-neutral-50 dark:hover:bg-neutral-800"
+          class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
           :aria-expanded="historyOpen"
           @click="historyOpen = !historyOpen"
         >
           <svg
             viewBox="0 0 24 24"
-            class="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500"
+            class="h-3.5 w-3.5 text-gray-400 dark:text-gray-500"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
@@ -169,13 +169,13 @@ async function updateHistoryLimit() {
           最近记录
           <span
             v-if="history.length"
-            class="rounded-full bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400"
+            class="rounded-full bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:text-gray-300"
           >
             {{ history.length }}
           </span>
           <svg
             viewBox="0 0 24 24"
-            class="ml-auto h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 transition"
+            class="ml-auto h-3.5 w-3.5 text-gray-400 dark:text-gray-500 transition"
             :class="historyOpen ? 'rotate-180' : ''"
             fill="none"
             stroke="currentColor"
@@ -189,10 +189,10 @@ async function updateHistoryLimit() {
 
         <div
           v-if="historyOpen"
-          class="border-t border-neutral-100 dark:border-neutral-800 px-2 pt-1.5 pb-2"
+          class="border-t border-gray-200 dark:border-gray-800 px-2 pt-1.5 pb-2"
         >
           <div
-            class="flex items-center justify-between px-1 pb-1 text-[10px] text-neutral-400 dark:text-neutral-500"
+            class="flex items-center justify-between px-1 pb-1 text-[10px] text-gray-400 dark:text-gray-500"
           >
             <span>最多保留</span>
             <label class="flex items-center gap-1">
@@ -202,7 +202,7 @@ async function updateHistoryLimit() {
                 min="1"
                 :max="MAX_HISTORY_LIMIT"
                 step="1"
-                class="w-10 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-1 py-0.5 text-center text-[10px] text-neutral-600 dark:text-neutral-300 outline-none focus:border-neutral-900 dark:focus:border-neutral-400"
+                class="w-10 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 px-1 py-0.5 text-center text-[10px] text-gray-600 dark:text-gray-300 outline-none focus:border-gray-900 dark:focus:border-gray-100"
                 @change="updateHistoryLimit"
               />
               <span>条</span>
@@ -216,15 +216,15 @@ async function updateHistoryLimit() {
             <li v-for="item in history" :key="item.id">
               <button
                 type="button"
-                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
                 @click="openJob(item)"
               >
                 <span
-                  class="w-full truncate text-[11px] font-medium text-neutral-700 dark:text-neutral-300"
+                  class="w-full truncate text-[11px] font-medium text-gray-700 dark:text-gray-300"
                 >
                   {{ item.title || '未命名页面' }}
                 </span>
-                <span class="text-[10px] text-neutral-400 dark:text-neutral-500">
+                <span class="text-[10px] text-gray-400 dark:text-gray-500">
                   {{ formatHistoryTime(item.createdAt) }}
                 </span>
               </button>
@@ -232,7 +232,7 @@ async function updateHistoryLimit() {
           </ul>
           <p
             v-else
-            class="px-1 pt-2 pb-1 text-[11px] text-neutral-400 dark:text-neutral-500"
+            class="px-1 pt-2 pb-1 text-[11px] text-gray-400 dark:text-gray-500"
           >
             暂无历史记录，截图完成后会显示在这里
           </p>
@@ -241,30 +241,28 @@ async function updateHistoryLimit() {
 
       <p
         v-if="notice"
-        class="mt-3 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-[11px] leading-relaxed text-neutral-700 dark:text-neutral-300"
+        class="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-[11px] leading-relaxed text-gray-600 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-400"
       >
         {{ notice }}
       </p>
 
       <p
         v-if="errorMessage"
-        class="mt-3 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-[11px] leading-relaxed text-neutral-900 dark:text-neutral-100"
+        class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] leading-relaxed text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
       >
         上次失败：{{ errorMessage }}
       </p>
     </div>
 
-    <div
-      class="mt-4 border-t border-neutral-100 dark:border-neutral-800 px-4 py-3"
-    >
+    <div class="mt-4 border-t border-gray-200 px-4 py-3 dark:border-gray-800">
       <ul
-        class="space-y-1.5 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400"
+        class="space-y-1.5 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400"
       >
         <li>· 自动滚动加载懒加载图片，再逐屏拼接</li>
         <li>· 自动隐藏固定悬浮头部，避免重复出现</li>
         <li>· 也可在网页上右键 → 整页截图并生成 PDF</li>
       </ul>
-      <p class="mt-2 text-[10px] text-neutral-300 dark:text-neutral-600">
+      <p class="mt-2 text-[10px] text-gray-300 dark:text-gray-600">
         v{{ globalStore.appVersion }}
       </p>
     </div>

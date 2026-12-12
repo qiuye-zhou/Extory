@@ -37,15 +37,12 @@ const updatePositionPreview = (positionY: number) => {
     <!-- 显示设置 -->
     <div class="space-y-6">
       <div
-        class="bg-white dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 p-6"
+        class="bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800 p-6"
       >
         <h4
           class="text-base font-medium text-gray-800 dark:text-gray-200 mb-4 flex items-center"
         >
-          <Icon
-            icon="mdi:eye"
-            class="text-lg mr-2 text-blue-600 dark:text-blue-400"
-          />
+          <Icon icon="mdi:eye" class="text-lg mr-2 text-gray-400" />
           显示选项
         </h4>
 
@@ -64,15 +61,15 @@ const updatePositionPreview = (positionY: number) => {
             <button
               @click="updateTimeDisplay(!showTimeDisplay)"
               :class="[
-                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ease-in-out focus:ring-2 focus:ring-gray-900/70 focus:ring-offset-2 focus:outline-none dark:focus:ring-gray-100/70',
                 showTimeDisplay
-                  ? 'bg-blue-600'
-                  : 'bg-gray-200 dark:bg-gray-600',
+                  ? 'bg-gray-900 dark:bg-gray-100'
+                  : 'bg-gray-200 dark:bg-gray-700',
               ]"
             >
               <span
                 :class="[
-                  'inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ease-in-out',
+                  'inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ease-in-out dark:bg-gray-900',
                   showTimeDisplay ? 'translate-x-6' : 'translate-x-1',
                 ]"
               />
@@ -83,15 +80,12 @@ const updatePositionPreview = (positionY: number) => {
 
       <!-- 搜索栏位置设置 -->
       <div
-        class="bg-white dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 p-6"
+        class="bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800 p-6"
       >
         <h4
           class="text-base font-medium text-gray-800 dark:text-gray-200 mb-4 flex items-center"
         >
-          <Icon
-            icon="mdi:layout"
-            class="text-lg mr-2 text-blue-600 dark:text-blue-400"
-          />
+          <Icon icon="mdi:layout" class="text-lg mr-2 text-gray-400" />
           搜索栏位置
         </h4>
 
@@ -113,11 +107,11 @@ const updatePositionPreview = (positionY: number) => {
             <div class="relative">
               <!-- 滑块轨道 -->
               <div
-                class="h-2 bg-gray-200 dark:bg-gray-600 rounded-full relative"
+                class="h-2 bg-gray-200 dark:bg-gray-800 rounded-full relative"
               >
                 <!-- 滑块进度 -->
                 <div
-                  class="absolute top-0 h-2 bg-linear-to-r from-blue-400 to-blue-200 rounded-full transition-all duration-200"
+                  class="absolute top-0 h-2 bg-gray-900 dark:bg-gray-100 rounded-full transition-all duration-200"
                   :style="{ width: `${searchBarPositionY}%` }"
                 ></div>
 
@@ -159,8 +153,8 @@ const updatePositionPreview = (positionY: number) => {
               :class="[
                 'px-3 py-2 text-xs rounded-lg border transition-all duration-200',
                 searchBarPositionY <= 15
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                  : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500',
+                  ? 'border-gray-900 bg-gray-50 dark:border-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                  : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-600',
               ]"
             >
               顶部
@@ -170,8 +164,8 @@ const updatePositionPreview = (positionY: number) => {
               :class="[
                 'px-3 py-2 text-xs rounded-lg border transition-all duration-200',
                 searchBarPositionY >= 45 && searchBarPositionY <= 55
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                  : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500',
+                  ? 'border-gray-900 bg-gray-50 dark:border-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                  : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-600',
               ]"
             >
               居中
@@ -181,8 +175,8 @@ const updatePositionPreview = (positionY: number) => {
               :class="[
                 'px-3 py-2 text-xs rounded-lg border transition-all duration-200',
                 searchBarPositionY >= 85
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                  : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-500',
+                  ? 'border-gray-900 bg-gray-50 dark:border-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                  : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-600',
               ]"
             >
               底部

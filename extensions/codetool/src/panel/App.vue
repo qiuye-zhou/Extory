@@ -135,19 +135,17 @@ function onKeydown(e: KeyboardEvent) {
 
 <template>
   <div
-    class="flex h-full flex-col bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+    class="flex h-full flex-col bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100"
   >
     <!-- 顶栏 -->
     <header
-      class="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/90"
+      class="flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 dark:border-gray-800 dark:bg-gray-900"
     >
       <div class="flex items-center gap-2.5">
         <img :src="logoMark" alt="CodeTool" class="h-8 w-8 shrink-0" />
         <div class="flex flex-col leading-none">
           <span class="text-sm font-semibold tracking-tight">CodeTool</span>
-          <span
-            class="mt-0.5 text-[11px] text-neutral-400 dark:text-neutral-500"
-          >
+          <span class="mt-0.5 text-[11px] text-gray-400 dark:text-gray-500">
             编码工具面板
           </span>
         </div>
@@ -168,7 +166,7 @@ function onKeydown(e: KeyboardEvent) {
 
     <!-- 底栏快捷键提示 -->
     <footer
-      class="flex h-7 shrink-0 items-center gap-3 overflow-x-auto border-t border-neutral-200 bg-white px-3 text-[11px] text-neutral-400 whitespace-nowrap dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-500"
+      class="flex h-7 shrink-0 items-center gap-3 overflow-x-auto border-t border-gray-200 bg-white px-3 text-[11px] text-gray-400 whitespace-nowrap dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500"
     >
       <span><kbd>Alt+1~9</kbd> 切换标签</span>
       <span class="hidden md:inline">
@@ -178,7 +176,7 @@ function onKeydown(e: KeyboardEvent) {
         <kbd>Ctrl+Shift+S</kbd> 交换 · <kbd>Ctrl+Shift+C</kbd> 复制 ·
         <kbd>Ctrl+Shift+L</kbd> 清空
       </span>
-      <span class="ml-auto text-neutral-500 dark:text-neutral-400">
+      <span class="ml-auto text-gray-500 dark:text-gray-400">
         {{ current.label }}
       </span>
     </footer>
@@ -190,15 +188,17 @@ kbd {
   display: inline-block;
   padding: 0 4px;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  background: rgba(212, 212, 212, 0.4);
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   line-height: 16px;
 }
 
 .dark kbd {
-  border-color: rgba(255, 255, 255, 0.06);
-  background: rgba(82, 82, 82, 0.4);
+  border-color: #1f2937;
+  background: #111827;
+  color: #d1d5db;
 }
 </style>

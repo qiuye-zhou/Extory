@@ -22,21 +22,22 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none">
+  <div
+    class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none"
+  >
     <TransitionGroup name="toast">
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="pointer-events-auto px-4 py-3 rounded-lg shadow-lg border text-sm font-medium
-               backdrop-blur-md transition-all duration-300 ease-out"
+        class="pointer-events-auto px-4 py-3 rounded-lg border text-sm font-medium transition-all duration-300 ease-out"
         :class="{
-          'bg-green-100/90 dark:bg-green-900/80 border-green-300 dark:border-green-700 text-green-800 dark:text-green-200':
+          'bg-green-50 dark:bg-green-950/60 border-green-200 dark:border-green-900 text-green-800 dark:text-green-300':
             toast.type === 'success',
-          'bg-red-100/90 dark:bg-red-900/80 border-red-300 dark:border-red-700 text-red-800 dark:text-red-200':
+          'bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-900 text-red-800 dark:text-red-300':
             toast.type === 'error',
-          'bg-yellow-100/90 dark:bg-yellow-900/80 border-yellow-300 dark:border-yellow-700 text-yellow-800 dark:text-yellow-200':
+          'bg-yellow-50 dark:bg-yellow-950/60 border-yellow-200 dark:border-yellow-900 text-yellow-800 dark:text-yellow-300':
             toast.type === 'warning',
-          'bg-blue-100/90 dark:bg-blue-900/80 border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-200':
+          'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-800 dark:text-gray-200':
             toast.type === 'info',
         }"
       >

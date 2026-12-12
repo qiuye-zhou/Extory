@@ -33,9 +33,7 @@ const openSite = async (url: string) => {
 </script>
 
 <template>
-  <div
-    class="w-80 bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900"
-  >
+  <div class="w-80 bg-white dark:bg-gray-900">
     <!-- 头部区域 -->
     <HeadArea />
 

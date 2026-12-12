@@ -134,7 +134,7 @@ onUnmounted(() => {
     <div
       v-if="isOpen"
       @click="handleClose"
-      class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40"
+      class="fixed inset-0 bg-black/20 z-40"
     ></div>
   </Transition>
 
@@ -152,26 +152,26 @@ onUnmounted(() => {
       role="dialog"
       aria-modal="true"
       aria-label="设置"
-      class="fixed top-0 right-0 z-50 flex h-full w-full max-w-full bg-white/95 shadow-2xl backdrop-blur-md sm:w-[600px] dark:bg-gray-800/95"
+      class="fixed top-0 right-0 z-50 flex h-full w-full max-w-full border-l border-gray-200 bg-white sm:w-[600px] dark:border-gray-800 dark:bg-gray-900"
     >
       <!-- 左侧菜单 -->
       <div
-        class="flex w-40 shrink-0 flex-col border-r border-gray-200 bg-gray-50/80 sm:w-48 dark:border-gray-600 dark:bg-gray-700/80"
+        class="flex w-40 shrink-0 flex-col border-r border-gray-100 bg-gray-50 sm:w-48 dark:border-gray-800 dark:bg-gray-950/40"
       >
-        <div class="border-b border-gray-200 p-4 dark:border-gray-600">
+        <div class="border-b border-gray-100 p-4 dark:border-gray-800">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
               设置
             </h2>
             <button
               type="button"
               aria-label="关闭设置"
-              class="cursor-pointer rounded-full p-1.5 transition-colors duration-200 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
+              class="cursor-pointer rounded-lg p-1.5 transition-colors duration-200 hover:bg-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:bg-gray-800 dark:focus-visible:ring-gray-100/70"
               @click="handleClose"
             >
               <Icon
                 icon="mdi:close"
-                class="text-lg text-gray-600 dark:text-gray-300"
+                class="text-lg text-gray-500 dark:text-gray-400"
               />
             </button>
           </div>
@@ -183,15 +183,17 @@ onUnmounted(() => {
               <button
                 type="button"
                 @click="switchPage(item.id)"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:focus-visible:ring-gray-100/70"
                 :class="
                   currentPage === item.id
-                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                    : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600'
+                    ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
+                    : 'text-gray-600 hover:bg-gray-200/70 dark:text-gray-400 dark:hover:bg-gray-800'
                 "
               >
                 <Icon :icon="item.icon" class="shrink-0 text-lg" />
-                <span class="truncate text-sm font-medium">{{ item.name }}</span>
+                <span class="truncate text-sm font-medium">{{
+                  item.name
+                }}</span>
               </button>
             </li>
           </ul>

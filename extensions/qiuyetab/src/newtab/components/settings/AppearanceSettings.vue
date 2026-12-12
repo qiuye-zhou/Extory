@@ -209,9 +209,9 @@ onMounted(async () => {
         <label
           v-for="themeOption in themes"
           :key="themeOption.value"
-          class="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-200"
+          class="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200"
           :class="{
-            'border-blue-300 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30':
+            'border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-800':
               theme === themeOption.value,
           }"
         >
@@ -229,13 +229,13 @@ onMounted(async () => {
               class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
               :class="
                 theme === themeOption.value
-                  ? 'border-blue-500'
-                  : 'border-gray-300 dark:border-gray-500'
+                  ? 'border-gray-900 dark:border-gray-100'
+                  : 'border-gray-300 dark:border-gray-600'
               "
             >
               <div
                 v-if="theme === themeOption.value"
-                class="w-2 h-2 rounded-full bg-blue-500"
+                class="w-2 h-2 rounded-full bg-gray-900 dark:bg-gray-100"
               ></div>
             </div>
             <Icon
@@ -258,9 +258,9 @@ onMounted(async () => {
         <label
           v-for="bg in backgroundOptions"
           :key="bg.value"
-          class="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-200"
+          class="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200"
           :class="{
-            'border-blue-300 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30':
+            'border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-800':
               backgroundType === bg.value,
           }"
         >
@@ -278,13 +278,13 @@ onMounted(async () => {
               class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
               :class="
                 backgroundType === bg.value
-                  ? 'border-blue-500'
-                  : 'border-gray-300 dark:border-gray-500'
+                  ? 'border-gray-900 dark:border-gray-100'
+                  : 'border-gray-300 dark:border-gray-600'
               "
             >
               <div
                 v-if="backgroundType === bg.value"
-                class="w-2 h-2 rounded-full bg-blue-500"
+                class="w-2 h-2 rounded-full bg-gray-900 dark:bg-gray-100"
               ></div>
             </div>
             <span class="text-gray-700 dark:text-gray-300">{{ bg.name }}</span>
@@ -308,7 +308,7 @@ onMounted(async () => {
             @keyup.enter="handleCustomBgChange"
             type="url"
             placeholder="请输入图片URL"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:border-gray-900 focus:outline-none dark:focus:border-gray-100"
           />
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
             支持 jpg、png、gif 等格式的图片链接
@@ -339,7 +339,7 @@ onMounted(async () => {
               />
               <label
                 for="local-bg-upload"
-                class="flex items-center space-x-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 cursor-pointer transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 cursor-pointer transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
                 :class="{ 'opacity-50 cursor-not-allowed': isCompressing }"
               >
                 <Icon
@@ -352,7 +352,7 @@ onMounted(async () => {
             </div>
 
             <!-- 存储信息 -->
-            <div class="mt-2 p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
+            <div class="mt-2 p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
               <div class="flex items-center justify-between text-sm">
                 <span class="text-gray-600 dark:text-gray-400">存储使用量</span>
                 <span class="text-gray-800 dark:text-gray-200">
@@ -361,10 +361,10 @@ onMounted(async () => {
                 </span>
               </div>
               <div
-                class="mt-2 w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2"
+                class="mt-2 w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2"
               >
                 <div
-                  class="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                  class="bg-gray-900 dark:bg-gray-100 h-2 rounded-full transition-all duration-300"
                   :style="{ width: storageInfo.percentage + '%' }"
                   :class="{ 'bg-red-500': storageInfo.percentage > 80 }"
                 ></div>
@@ -397,11 +397,11 @@ onMounted(async () => {
             <div
               v-for="background in localBackgrounds"
               :key="background.id"
-              class="flex items-center p-3 bg-white dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600"
+              class="flex items-center p-3 bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800"
             >
               <!-- 预览图 -->
               <div
-                class="w-16 h-12 rounded overflow-hidden border border-gray-300 dark:border-gray-600 shrink-0"
+                class="w-16 h-12 rounded overflow-hidden border border-gray-200 dark:border-gray-700 shrink-0"
               >
                 <img
                   :src="background.data"
@@ -430,7 +430,7 @@ onMounted(async () => {
                   :class="
                     background.enabled
                       ? 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-800'
-                      : 'bg-gray-100 dark:bg-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-500'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
                   "
                 >
                   <Icon
@@ -478,7 +478,7 @@ onMounted(async () => {
             min="0"
             max="1"
             step="0.1"
-            class="flex-1 h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
+            class="flex-1 h-2 bg-gray-200 dark:bg-gray-800 rounded-lg appearance-none cursor-pointer slider"
           />
           <Icon icon="mdi:eye" class="text-gray-400 text-sm" />
           <span
@@ -502,38 +502,36 @@ onMounted(async () => {
   height: 20px;
   width: 20px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: #111827;
   cursor: pointer;
   border: 2px solid #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .slider::-webkit-slider-thumb:hover {
-  background: #2563eb;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  background: #374151;
 }
 
 .slider::-moz-range-thumb {
   height: 20px;
   width: 20px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: #111827;
   cursor: pointer;
   border: 2px solid #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .slider::-moz-range-thumb:hover {
-  background: #2563eb;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  background: #374151;
 }
 
 /* 深色模式滑块 */
 .dark .slider::-webkit-slider-thumb {
-  border-color: #374151;
+  background: #f3f4f6;
+  border-color: #111827;
 }
 
 .dark .slider::-moz-range-thumb {
-  border-color: #374151;
+  background: #f3f4f6;
+  border-color: #111827;
 }
 </style>

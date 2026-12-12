@@ -91,14 +91,11 @@ const openSettingsPage = (page: string) => {
 const backgroundStyle = computed(() => {
   // 始终使用主题背景颜色作为基础
   return {
-    background: isDarkMode.value
-      ? 'linear-gradient(to bottom right, #1f2937, #111827)'
-      : 'linear-gradient(to bottom right, #fefefe, #f8f9fa)',
+    background: isDarkMode.value ? '#0a0a0a' : '#fafafa',
   }
 })
 
 const currentLocalBackground = ref<string | null>(null)
-
 
 // 计算背景图片URL和透明度（用于CSS变量）
 const backgroundImageUrl = computed(() => {
@@ -213,7 +210,7 @@ onUnmounted(() => {
         type="button"
         aria-label="打开待办事项"
         title="待办事项"
-        class="rounded-xl p-2.5 text-gray-600 transition duration-200 hover:bg-white/70 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 dark:text-gray-300 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
+        class="rounded-lg p-2.5 text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:focus-visible:ring-gray-100/70"
         @click="isTodoOpen = !isTodoOpen"
       >
         <Icon icon="mdi:clipboard-check-outline" class="text-2xl" />
@@ -222,7 +219,7 @@ onUnmounted(() => {
         type="button"
         aria-label="打开设置"
         title="设置"
-        class="rounded-xl p-2.5 text-gray-600 transition duration-200 hover:bg-white/70 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 dark:text-gray-300 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
+        class="rounded-lg p-2.5 text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:focus-visible:ring-gray-100/70"
         @click="toggleSettings"
       >
         <Icon icon="mdi:cog" class="text-2xl" />
@@ -235,10 +232,10 @@ onUnmounted(() => {
       class="fixed top-3 left-3 z-50 hidden w-64 sm:block"
     >
       <div
-        class="rounded-2xl border border-white/60 bg-white/75 p-3 shadow-lg shadow-gray-900/5 backdrop-blur-md dark:border-gray-700/60 dark:bg-gray-800/75 dark:shadow-black/20"
+        class="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900"
       >
         <div class="mb-2 flex items-center gap-1.5">
-          <Icon icon="mdi:calendar-clock" class="text-sm text-blue-500" />
+          <Icon icon="mdi:calendar-clock" class="text-sm text-gray-400" />
           <span class="text-xs font-medium text-gray-600 dark:text-gray-300">
             近七天待办
           </span>
@@ -258,10 +255,10 @@ onUnmounted(() => {
               class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums"
               :class="
                 todo.dateLabel === '今天'
-                  ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400'
+                  ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
                   : todo.dateLabel === '明天'
-                    ? 'bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400'
-                    : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
+                    ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
+                    : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
               "
             >
               {{ todo.dateLabel }}
@@ -313,48 +310,5 @@ onUnmounted(() => {
   z-index: -1;
   pointer-events: none;
 }
-/* 背景装饰 - 仅在默认背景时显示 */
-.min-h-screen[data-has-bg='false']::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(
-      circle at 20% 80%,
-      rgba(120, 119, 198, 0.05) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 20%,
-      rgba(255, 119, 198, 0.05) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 40% 40%,
-      rgba(120, 200, 198, 0.05) 0%,
-      transparent 50%
-    );
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* 深色模式下的背景装饰 */
-.dark .min-h-screen[data-has-bg='false']::before {
-  background:
-    radial-gradient(
-      circle at 20% 80%,
-      rgba(120, 119, 198, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 20%,
-      rgba(255, 119, 198, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 40% 40%,
-      rgba(120, 200, 198, 0.1) 0%,
-      transparent 50%
-    );
-}
+/* 背景保持纯色，不使用装饰图形 */
 </style>

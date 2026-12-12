@@ -142,7 +142,7 @@ function createOverlay() {
       }
       .bar {
         height: 100%; width: 0%; border-radius: inherit;
-        background: linear-gradient(90deg,#fafafa,#a3a3a3);
+        background: #fafafa;
         transition: width .18s ease;
       }
       .foot { margin-top: 10px; display:flex; align-items:center; }
@@ -199,10 +199,10 @@ function createOverlay() {
       buttonEl.textContent = '关闭'
     },
     hide() {
-      host.style.visibility = 'hidden'
+      host.style.display = 'none'
     },
     show() {
-      host.style.visibility = 'visible'
+      host.style.display = ''
     },
     remove() {
       host.remove()
@@ -494,7 +494,9 @@ async function runCapture() {
       }
 
       overlay.hide()
-      await nextFrame()
+      // 等两帧并留出重绘时间，避免截到浮层尚未消失的旧帧
+      await nextFrame(2)
+      await sleep(90)
       let shot
       try {
         shot = await captureVisibleWithRetry(lastCaptureAt)

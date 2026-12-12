@@ -17,13 +17,13 @@ const AUTHOR_URL = 'https://github.com/qiuye-zhou'
 const emit = defineEmits<{ openSite: [url: string] }>()
 </script>
 <template>
-  <div class="border-t border-gray-200/80 p-4 dark:border-gray-700/80">
+  <div class="border-t border-gray-200 p-4 dark:border-gray-800">
     <div
       class="flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-gray-400"
     >
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:text-gray-200"
+        class="flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:text-gray-800 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:text-gray-200 dark:focus-visible:ring-gray-100/70"
         @click="emit('openSite', AUTHOR_URL)"
       >
         <Icon icon="mdi:github" />

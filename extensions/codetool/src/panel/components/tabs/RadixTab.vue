@@ -38,7 +38,7 @@ function onInput(base: RadixBase, val: string) {
 
 <template>
   <div class="flex h-full flex-col gap-2 p-3">
-    <div class="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+    <div class="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
       在任意一个框中输入数字，其它进制自动同步（任意精度，支持负数）。
     </div>
 
@@ -65,16 +65,16 @@ function onInput(base: RadixBase, val: string) {
       <div
         v-for="f in RADIX_FIELDS"
         :key="f.base"
-        class="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white transition focus-within:border-neutral-900 focus-within:ring-2 focus-within:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:focus-within:border-neutral-400 dark:focus-within:ring-neutral-700"
+        class="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-colors focus-within:border-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:focus-within:border-gray-100"
       >
         <div
-          class="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 text-xs font-medium dark:border-neutral-700/60 dark:bg-neutral-900"
+          class="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/80 px-3 py-1.5 text-xs font-medium dark:border-gray-700/60 dark:bg-gray-900/50"
         >
           <span>
             {{ f.label }}
             <span
               v-if="f.prefix"
-              class="ml-1 font-mono-code text-[10px] font-normal text-neutral-400 dark:text-neutral-500"
+              class="ml-1 font-mono-code text-[10px] font-normal text-gray-400 dark:text-gray-500"
               >{{ f.prefix }}</span
             >
           </span>
@@ -85,7 +85,7 @@ function onInput(base: RadixBase, val: string) {
           spellcheck="false"
           :aria-label="f.label"
           :placeholder="`输入 ${f.label}`"
-          class="bg-transparent px-3 py-2 text-sm font-mono-code text-neutral-700 outline-none tabular-nums placeholder:text-neutral-300 dark:text-neutral-300 dark:placeholder:text-neutral-600"
+          class="bg-transparent px-3 py-2 text-sm font-mono-code text-gray-700 outline-none tabular-nums placeholder:text-gray-300 dark:text-gray-300 dark:placeholder:text-gray-600"
           @input="onInput(f.base, ($event.target as HTMLInputElement).value)"
         />
       </div>

@@ -100,9 +100,9 @@ onUnmounted(() => {
         v-for="tab in tabs"
         :key="tab.id"
         @click="switchToTab(tab.id)"
-        class="flex items-center p-3 bg-white dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-500 cursor-pointer group transition-colors duration-200"
+        class="flex items-center p-3 bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-gray-400 dark:hover:border-gray-600 cursor-pointer group transition-colors duration-200"
         :class="{
-          'border-blue-300 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-900/20':
+          'border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-800':
             tab.active,
         }"
       >

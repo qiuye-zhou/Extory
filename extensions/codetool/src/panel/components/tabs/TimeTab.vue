@@ -48,11 +48,11 @@ function useNow() {
     <!-- 输入 -->
     <div class="flex flex-col gap-1">
       <div
-        class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
+        class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400"
       >
         <span>输入时间戳或日期</span>
         <button
-          class="text-neutral-400 dark:text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition"
+          class="rounded-md px-1.5 py-0.5 text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
           @click="useNow"
         >
           使用当前 Unix 秒
@@ -63,20 +63,20 @@ function useNow() {
           v-model="input"
           spellcheck="false"
           placeholder="如 1717200000、1717200000000 或 2026-01-01T12:00:00Z"
-          class="flex-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-sm font-mono-code outline-none focus:border-neutral-900 dark:focus:border-neutral-400 transition"
+          class="flex-1 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-3 py-2 text-sm font-mono-code outline-none transition-colors focus:border-gray-900 dark:focus:border-gray-100"
         />
       </div>
     </div>
 
     <!-- 当前时间参考 + 识别结果 -->
     <div
-      class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400"
     >
       <span>当前：{{ now.unixSeconds }}（秒） / {{ now.unixMs }}（毫秒）</span>
-      <span class="text-neutral-400 dark:text-neutral-500">{{ now.local }}</span>
+      <span class="text-gray-400 dark:text-gray-500">{{ now.local }}</span>
       <span
         v-if="info.detected !== 'unknown'"
-        class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+        class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
       >
         识别为 {{ DETECT_LABEL[info.detected] }}
       </span>
@@ -84,7 +84,7 @@ function useNow() {
 
     <div
       v-if="info.error"
-      class="rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-900 dark:text-neutral-100"
+      class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200"
     >
       {{ info.error }}
     </div>
@@ -96,16 +96,16 @@ function useNow() {
       <div
         v-for="row in ROWS"
         :key="row.label"
-        class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 overflow-hidden flex flex-col"
+        class="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden flex flex-col"
       >
         <div
-          class="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 text-xs font-medium dark:border-neutral-700/60 dark:bg-neutral-900"
+          class="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/80 px-3 py-1.5 text-xs font-medium dark:border-gray-700/60 dark:bg-gray-900/50"
         >
           <span>{{ row.label }}</span>
           <CopyButton :text="row.value" />
         </div>
         <code
-          class="px-3 py-2 text-sm font-mono-code text-neutral-700 break-all tabular-nums dark:text-neutral-300"
+          class="px-3 py-2 text-sm font-mono-code text-gray-700 break-all tabular-nums dark:text-gray-300"
           >{{ row.value }}</code
         >
       </div>

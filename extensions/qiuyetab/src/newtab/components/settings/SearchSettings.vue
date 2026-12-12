@@ -56,9 +56,9 @@ onMounted(async () => {
       <label
         v-for="engine in searchEngines"
         :key="engine.value"
-        class="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-200"
+        class="flex items-center p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-200"
         :class="{
-          'border-blue-300 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30':
+          'border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-800':
             selectedEngine === engine.value,
         }"
       >
@@ -73,13 +73,13 @@ onMounted(async () => {
             class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
             :class="
               selectedEngine === engine.value
-                ? 'border-blue-500'
-                : 'border-gray-300 dark:border-gray-500'
+                ? 'border-gray-900 dark:border-gray-100'
+                : 'border-gray-300 dark:border-gray-600'
             "
           >
             <div
               v-if="selectedEngine === engine.value"
-              class="w-2 h-2 rounded-full bg-blue-500"
+              class="w-2 h-2 rounded-full bg-gray-900 dark:bg-gray-100"
             ></div>
           </div>
           <span class="text-gray-700 dark:text-gray-300">{{

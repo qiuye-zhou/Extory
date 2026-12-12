@@ -38,11 +38,11 @@ onBeforeUnmount(() => {
   <button
     type="button"
     :disabled="disabled"
-    class="rounded px-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 disabled:cursor-not-allowed disabled:opacity-40 dark:focus-visible:ring-neutral-100/70"
+    class="rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:focus-visible:ring-gray-100/70"
     :class="
       copied
         ? 'text-emerald-600 dark:text-emerald-400'
-        : 'text-neutral-400 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-100'
+        : 'text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-100'
     "
     @click.stop="copy"
   >

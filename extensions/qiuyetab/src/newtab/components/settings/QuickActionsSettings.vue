@@ -51,10 +51,10 @@ const openAction = (url: string) => {
         v-for="action in quickActions"
         :key="action.url"
         @click="openAction(action.url)"
-        class="w-full flex items-center p-4 bg-white dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-200 cursor-pointer"
+        class="w-full flex items-center p-4 bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200 cursor-pointer"
       >
         <div
-          class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-600 flex items-center justify-center flex-shrink-0"
+          class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0"
         >
           <Icon
             :icon="action.icon"

@@ -15,34 +15,34 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
 
 <template>
   <figure
-    class="group overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-800 dark:hover:border-neutral-700"
+    class="group overflow-hidden rounded-xl border border-gray-200 bg-white transition-colors duration-200 hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-600"
   >
-    <div class="relative bg-neutral-50 p-2 dark:bg-neutral-900">
+    <div class="relative bg-gray-50 p-2 dark:bg-gray-950">
       <img
         v-if="preview"
         :src="preview"
         :alt="`第 ${index} 页预览`"
-        class="block w-full rounded-lg bg-white shadow-sm ring-1 ring-neutral-900/5 dark:ring-white/5"
+        class="block w-full rounded-lg border border-gray-200 bg-white dark:border-gray-800"
         draggable="false"
       />
       <div
         v-else
-        class="animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-700"
+        class="animate-pulse rounded-lg bg-gray-200 dark:bg-gray-800"
         :style="{ aspectRatio: String(aspect) }"
       />
 
       <span
         v-if="page.rotate"
-        class="absolute top-3 left-3 rounded-full bg-neutral-900/75 px-2 py-0.5 text-[10px] font-medium text-white tabular-nums backdrop-blur-sm"
+        class="absolute top-3 left-3 rounded-md bg-gray-900 px-2 py-0.5 text-[10px] font-medium text-white tabular-nums dark:bg-gray-100 dark:text-gray-900"
       >
         旋转 {{ page.rotate }}°
       </span>
     </div>
 
     <figcaption
-      class="flex items-center justify-between border-t border-neutral-100 px-3 py-2 dark:border-neutral-700/70"
+      class="flex items-center justify-between border-t border-gray-100 px-3 py-2 dark:border-gray-800"
     >
-      <span class="text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
+      <span class="text-xs text-gray-500 tabular-nums dark:text-gray-400">
         第 {{ index }} / {{ total }} 页
       </span>
       <div class="flex items-center gap-1">
@@ -50,7 +50,7 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
           type="button"
           title="旋转 90°"
           aria-label="旋转此页 90 度"
-          class="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 dark:text-neutral-500 dark:hover:bg-neutral-700 dark:hover:text-neutral-300 dark:focus-visible:ring-neutral-100/70"
+          class="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:focus-visible:ring-gray-100/70"
           @click="emit('rotate')"
         >
           <svg
@@ -70,7 +70,7 @@ const emit = defineEmits<{ rotate: []; remove: [] }>()
           type="button"
           title="删除此页"
           aria-label="删除此页"
-          class="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 dark:text-neutral-500 dark:hover:bg-neutral-700 dark:hover:text-neutral-100 dark:focus-visible:ring-neutral-100/70"
+          class="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400/70 focus-visible:outline-none dark:text-gray-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
           @click="emit('remove')"
         >
           <svg

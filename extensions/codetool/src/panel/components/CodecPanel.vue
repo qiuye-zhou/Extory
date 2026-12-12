@@ -104,7 +104,7 @@ function onKeydown(e: KeyboardEvent) {
       <!-- 输入区 -->
       <div class="flex flex-col min-h-0">
         <div
-          class="mb-1 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
+          class="mb-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400"
         >
           <span>输入 Input</span>
           <span class="text-[10px] tabular-nums">{{ input.length }} 字符</span>
@@ -114,7 +114,7 @@ function onKeydown(e: KeyboardEvent) {
           :placeholder="inputPlaceholder"
           spellcheck="false"
           aria-label="输入内容"
-          class="min-h-0 w-full flex-1 rounded-lg border border-neutral-200 bg-white p-3 font-mono-code text-sm transition outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-neutral-400 dark:focus:ring-neutral-700"
+          class="min-h-0 w-full flex-1 rounded-lg border border-gray-200 bg-white p-3 font-mono-code text-sm outline-none transition-colors focus:border-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:focus:border-gray-100"
         />
       </div>
 
@@ -123,14 +123,14 @@ function onKeydown(e: KeyboardEvent) {
         class="flex md:flex-col items-center justify-center gap-2 md:py-6 md:px-1"
       >
         <div
-          class="flex md:flex-col items-center gap-1 p-1 rounded-lg bg-neutral-100 dark:bg-neutral-800"
+          class="flex md:flex-col items-center gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800"
         >
           <button
-            class="px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer"
+            class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
             :class="
               mode === 'encode'
-                ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-sm'
-                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300'
+                ? 'bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100'
+                : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
             "
             :title="encodeLabel || '编码 (Ctrl+Enter)'"
             @click="setMode('encode')"
@@ -138,11 +138,11 @@ function onKeydown(e: KeyboardEvent) {
             {{ encodeLabel || '编码' }}
           </button>
           <button
-            class="px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer"
+            class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
             :class="
               mode === 'decode'
-                ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-sm'
-                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300'
+                ? 'bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100'
+                : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
             "
             :title="decodeLabel || '解码 (Ctrl+Shift+Enter)'"
             @click="setMode('decode')"
@@ -152,7 +152,7 @@ function onKeydown(e: KeyboardEvent) {
         </div>
 
         <button
-          class="p-2 rounded-md text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
+          class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 cursor-pointer dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100"
           title="交换输入输出 (Ctrl+Shift+S)"
           @click="swap"
         >
@@ -174,8 +174,12 @@ function onKeydown(e: KeyboardEvent) {
         </button>
 
         <button
-          class="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
-          :class="copied ? 'text-neutral-900 dark:text-neutral-100' : 'text-neutral-400 dark:text-neutral-500'"
+          class="rounded-lg p-2 hover:bg-gray-100 transition-colors cursor-pointer dark:hover:bg-gray-800"
+          :class="
+            copied
+              ? 'text-gray-900 dark:text-gray-100'
+              : 'text-gray-400 dark:text-gray-500'
+          "
           title="复制输出 (Ctrl+Shift+C)"
           @click="copyOutput"
         >
@@ -209,7 +213,7 @@ function onKeydown(e: KeyboardEvent) {
         </button>
 
         <button
-          class="p-2 rounded-md text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 transition cursor-pointer"
+          class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 cursor-pointer dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100"
           title="清空 (Ctrl+Shift+L)"
           @click="clearAll"
         >
@@ -234,10 +238,12 @@ function onKeydown(e: KeyboardEvent) {
       <!-- 输出区 -->
       <div class="flex min-h-0 flex-col">
         <div
-          class="mb-1 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400"
+          class="mb-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400"
         >
           <span>输出 Output</span>
-          <span class="text-[10px] tabular-nums">{{ result.out.length }} 字符</span>
+          <span class="text-[10px] tabular-nums"
+            >{{ result.out.length }} 字符</span
+          >
         </div>
         <textarea
           :value="result.out"
@@ -245,7 +251,7 @@ function onKeydown(e: KeyboardEvent) {
           readonly
           spellcheck="false"
           aria-label="输出结果（只读）"
-          class="min-h-0 w-full flex-1 rounded-lg border border-neutral-200 bg-neutral-50 p-3 font-mono-code text-sm transition outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-900 dark:focus:border-neutral-400 dark:focus:ring-neutral-700"
+          class="min-h-0 w-full flex-1 rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono-code text-sm outline-none transition-colors focus:border-gray-900 dark:border-gray-800 dark:bg-gray-950/60 dark:focus:border-gray-100"
           @focus="selectOutput"
         />
         <div

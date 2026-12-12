@@ -440,8 +440,7 @@ onUnmounted(() => {
             @keydown="handleKeydown"
             type="text"
             placeholder="搜索或输入网址"
-            class="w-full rounded-3xl py-3 pr-16 pl-6 text-lg text-gray-700 placeholder-gray-400 transition-all duration-500 ease-out sm:text-xl dark:text-gray-200 dark:placeholder-gray-500"
-            style="box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.4)"
+            class="w-full rounded-xl border border-gray-200 bg-white py-3 pr-16 pl-6 text-lg text-gray-700 transition-colors duration-200 placeholder-gray-400 sm:text-xl dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:placeholder-gray-500"
             autofocus
           />
 
@@ -449,7 +448,7 @@ onUnmounted(() => {
           <button
             type="button"
             aria-label="搜索"
-            class="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer rounded-full bg-linear-to-r from-blue-500 to-violet-500 p-2.5 text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:from-blue-600 hover:to-violet-600 hover:shadow-blue-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 active:scale-95"
+            class="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-lg bg-gray-900 p-2.5 text-white transition-colors duration-200 hover:bg-gray-700 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 dark:focus-visible:ring-gray-100/70"
             @click="handleSearch()"
           >
             <Icon icon="mdi:magnify" class="text-xl" />
@@ -459,7 +458,7 @@ onUnmounted(() => {
           <Transition name="suggestions">
             <div
               v-if="showSuggestions"
-              class="absolute top-full right-0 left-0 z-20 mt-2 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800"
+              class="absolute top-full right-0 left-0 z-20 mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
             >
               <div class="max-h-72 overflow-y-auto p-2" role="listbox">
                 <div
@@ -468,11 +467,11 @@ onUnmounted(() => {
                   role="option"
                   :aria-selected="selectedSuggestionIndex === index"
                   :data-suggestion-index="index"
-                  class="group/row flex items-center rounded-xl pr-1 transition-colors duration-150"
+                  class="group/row flex items-center rounded-lg pr-1 transition-colors duration-150"
                   :class="
                     selectedSuggestionIndex === index
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                      : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/70'
+                      ? 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100'
+                      : 'text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800/60'
                   "
                   @mouseenter="selectedSuggestionIndex = index"
                 >
@@ -488,12 +487,7 @@ onUnmounted(() => {
                           ? 'mdi:history'
                           : 'mdi:trending-up'
                       "
-                      class="mr-3 h-5 w-5 shrink-0"
-                      :class="
-                        suggestion.type === 'history'
-                          ? 'text-gray-400'
-                          : 'text-orange-400'
-                      "
+                      class="mr-3 h-5 w-5 shrink-0 text-gray-400"
                     />
                     <span class="flex-1 truncate text-[15px]">{{
                       suggestion.text
@@ -502,7 +496,7 @@ onUnmounted(() => {
                   <button
                     v-if="suggestion.type === 'history'"
                     type="button"
-                    class="shrink-0 rounded-lg p-1.5 text-gray-400 opacity-0 transition hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60 group-hover/row:opacity-100 dark:hover:bg-red-900/30"
+                    class="shrink-0 rounded-lg p-1.5 text-gray-400 opacity-0 transition hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-red-400/60 focus-visible:outline-none group-hover/row:opacity-100 dark:hover:bg-red-900/30"
                     title="删除历史记录"
                     aria-label="删除这条搜索历史"
                     @click.stop="handleRemoveHistory(suggestion.text)"
@@ -537,10 +531,10 @@ onUnmounted(() => {
             <button
               type="button"
               :aria-label="`打开 ${site.name}`"
-              class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-gray-200/60 bg-white/80 shadow-md backdrop-blur-sm transition-all duration-200 group-hover/site:scale-105 group-hover/site:border-gray-300 group-hover/site:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:border-gray-600/60 dark:bg-gray-700/80 dark:group-hover/site:border-gray-500"
+              class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white transition-colors duration-200 group-hover/site:border-gray-400 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-gray-800 dark:bg-gray-900 dark:group-hover/site:border-gray-600 dark:focus-visible:ring-gray-100/70"
               :class="[
                 dragOverIndex === index && dragIndex !== index
-                  ? 'border-blue-400 ring-2 ring-blue-400 dark:border-blue-500 dark:ring-blue-500'
+                  ? 'border-gray-900 ring-2 ring-gray-900 dark:border-gray-100 dark:ring-gray-100'
                   : '',
               ]"
               @click="openSite(site.url)"
@@ -576,17 +570,17 @@ onUnmounted(() => {
             <button
               type="button"
               aria-label="添加常用网站"
-              class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-dashed border-gray-300/70 bg-white/50 backdrop-blur-sm transition-all duration-200 group-hover/add:border-blue-400 group-hover/add:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:border-gray-600/70 dark:bg-gray-700/50 dark:group-hover/add:border-blue-500 dark:group-hover/add:bg-blue-900/20"
+              class="flex h-12 w-12 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-transparent transition-colors duration-200 group-hover/add:border-gray-500 group-hover/add:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-gray-700 dark:group-hover/add:border-gray-500 dark:group-hover/add:bg-gray-800 dark:focus-visible:ring-gray-100/70"
               @click="$emit('openFavoriteSettings')"
             >
               <Icon
                 icon="mdi:plus"
-                class="text-xl text-gray-400 transition-colors duration-200 group-hover/add:text-blue-500 dark:text-gray-500 dark:group-hover/add:text-blue-400"
+                class="text-xl text-gray-400 transition-colors duration-200 group-hover/add:text-gray-700 dark:text-gray-500 dark:group-hover/add:text-gray-200"
               />
             </button>
             <button
               type="button"
-              class="block w-16 text-center text-xs text-gray-400 transition-colors duration-200 group-hover/add:text-blue-500 focus-visible:outline-none dark:text-gray-500 dark:group-hover/add:text-blue-400"
+              class="block w-16 text-center text-xs text-gray-400 transition-colors duration-200 group-hover/add:text-gray-700 focus-visible:outline-none dark:text-gray-500 dark:group-hover/add:text-gray-200"
               @click="$emit('openFavoriteSettings')"
             >
               添加
@@ -598,42 +592,29 @@ onUnmounted(() => {
   </main>
 </template>
 <style scoped>
-/* 搜索框玻璃效果 */
+/* 搜索框：纯平底色 + 细分隔线，聚焦时只描边 */
 .search-container input {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.85) 100%
-  );
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   outline: none;
 }
 
 /* 深色模式搜索框 */
 .dark .search-container input {
-  background: linear-gradient(
-    135deg,
-    rgba(31, 41, 55, 0.95) 0%,
-    rgba(31, 41, 55, 0.85) 100%
-  );
-  border: 1px solid rgba(75, 85, 99, 0.35);
+  background: #111827;
+  border-color: #1f2937;
 }
 
 /* 聚焦时给出清晰但克制的边界反馈 */
 .search-container input:focus {
   outline: none;
-  border-color: rgba(96, 165, 250, 0.7);
-  box-shadow:
-    0 10px 40px -10px rgba(0, 0, 0, 0.4),
-    0 0 0 4px rgba(96, 165, 250, 0.18);
+  border-color: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
 }
 
 .dark .search-container input:focus {
-  border-color: rgba(96, 165, 250, 0.55);
-  box-shadow:
-    0 10px 40px -10px rgba(0, 0, 0, 0.6),
-    0 0 0 4px rgba(96, 165, 250, 0.16);
+  border-color: #f3f4f6;
+  box-shadow: 0 0 0 3px rgba(243, 244, 246, 0.12);
 }
 
 /* 搜索栏位置切换动画 */

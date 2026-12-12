@@ -182,14 +182,14 @@ onUnmounted(() => {
     <Transition name="modal">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         role="dialog"
         aria-modal="true"
         aria-label="待办事项"
         @click.self="emit('close')"
       >
         <div
-          class="flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-xl dark:bg-gray-800"
+          class="flex max-h-[80vh] w-full max-w-lg flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
           @click.stop
         >
           <!-- 头部 -->
@@ -197,16 +197,16 @@ onUnmounted(() => {
             <div class="flex min-w-0 items-center gap-2">
               <Icon
                 icon="mdi:clipboard-check-outline"
-                class="shrink-0 text-xl text-blue-500"
+                class="shrink-0 text-xl text-gray-400"
               />
               <h3
-                class="truncate text-lg font-semibold text-gray-800 dark:text-gray-200"
+                class="truncate text-lg font-semibold text-gray-900 dark:text-gray-100"
               >
                 待办事项
               </h3>
               <span
                 v-if="activeCount > 0"
-                class="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-xs tabular-nums text-blue-600 dark:bg-blue-900/40 dark:text-blue-400"
+                class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs tabular-nums text-gray-600 dark:bg-gray-800 dark:text-gray-300"
               >
                 {{ activeCount }} 项未完成
               </span>
@@ -216,7 +216,7 @@ onUnmounted(() => {
                 type="button"
                 aria-label="导入 Markdown"
                 title="导入 Markdown"
-                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
+                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:bg-gray-800 dark:focus-visible:ring-gray-100/70"
                 @click="handleImportClick"
               >
                 <Icon
@@ -228,7 +228,7 @@ onUnmounted(() => {
                 type="button"
                 aria-label="导出 Markdown"
                 title="导出 Markdown"
-                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
+                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:bg-gray-800 dark:focus-visible:ring-gray-100/70"
                 @click="handleExport"
               >
                 <Icon
@@ -239,7 +239,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 aria-label="关闭待办事项"
-                class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-gray-600"
+                class="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:bg-gray-800 dark:focus-visible:ring-gray-100/70"
                 @click="emit('close')"
               >
                 <Icon
@@ -263,8 +263,8 @@ onUnmounted(() => {
               :class="[
                 'px-3 py-1 text-xs rounded-full transition-colors cursor-pointer',
                 currentFilter === filter.key
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600',
+                  ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
+                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700',
               ]"
             >
               {{ filter.label }}
@@ -274,7 +274,7 @@ onUnmounted(() => {
                 @click="
                   currentSort = currentSort === 'newest' ? 'oldest' : 'newest'
                 "
-                class="flex items-center gap-1 px-2 py-1 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
+                class="flex items-center gap-1 px-2 py-1 text-xs rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer"
                 :title="
                   currentSort === 'newest' ? '最近截止在前' : '最远截止在前'
                 "
@@ -300,18 +300,18 @@ onUnmounted(() => {
                 @keyup.enter="handleAdd"
                 type="text"
                 placeholder="添加新待办..."
-                class="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:border-gray-900 focus:outline-none dark:focus:border-gray-100"
               />
               <input
                 v-model="newDueDate"
                 type="date"
                 title="截止日期"
-                class="px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="px-2 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 focus:border-gray-900 focus:outline-none dark:focus:border-gray-100"
               />
               <button
                 @click="handleAdd"
                 :disabled="!newText.trim()"
-                class="px-3 py-2 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg transition-colors cursor-pointer"
+                class="px-3 py-2 bg-gray-900 hover:bg-gray-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg transition-colors cursor-pointer dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 dark:disabled:bg-gray-800 dark:disabled:text-gray-600"
               >
                 <Icon icon="mdi:plus" class="text-lg" />
               </button>
@@ -335,7 +335,7 @@ onUnmounted(() => {
             <div
               v-for="todo in filteredTodos"
               :key="todo.id"
-              class="group flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+              class="group flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors"
             >
               <!-- 复选框 -->
               <button
@@ -352,7 +352,7 @@ onUnmounted(() => {
                   :class="
                     todo.completed
                       ? 'text-green-500'
-                      : 'text-gray-400 dark:text-gray-500 hover:text-blue-500'
+                      : 'text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-100'
                   "
                 />
               </button>
@@ -390,23 +390,23 @@ onUnmounted(() => {
                   @keyup.enter="saveEdit"
                   @keyup.escape="cancelEdit"
                   type="text"
-                  class="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="w-full px-2 py-1 text-sm border border-gray-200 dark:border-gray-700 rounded bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 focus:border-gray-900 focus:outline-none dark:focus:border-gray-100"
                 />
                 <div class="flex gap-2">
                   <input
                     v-model="editDueDate"
                     type="date"
-                    class="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="px-2 py-1 text-xs border border-gray-200 dark:border-gray-700 rounded bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 focus:border-gray-900 focus:outline-none dark:focus:border-gray-100"
                   />
                   <button
                     @click="saveEdit"
-                    class="px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors cursor-pointer"
+                    class="px-2 py-1 text-xs bg-gray-900 text-white rounded hover:bg-gray-700 transition-colors cursor-pointer dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
                   >
                     保存
                   </button>
                   <button
                     @click="cancelEdit"
-                    class="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors cursor-pointer"
+                    class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer"
                   >
                     取消
                   </button>
@@ -420,7 +420,7 @@ onUnmounted(() => {
               >
                 <button
                   @click="startEdit(todo)"
-                  class="p-1 text-gray-400 hover:text-blue-500 rounded transition-colors cursor-pointer"
+                  class="p-1 text-gray-400 hover:text-gray-900 rounded transition-colors cursor-pointer dark:hover:text-gray-100"
                 >
                   <Icon icon="mdi:pencil" class="text-sm" />
                 </button>
