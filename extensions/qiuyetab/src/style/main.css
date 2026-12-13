@@ -31,6 +31,74 @@ body {
     sans-serif;
 }
 
+/* 统一 range 滑块样式（外观/布局设置共用） */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.slider::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #111827;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.slider::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #111827;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.slider:hover::-webkit-slider-thumb {
+  background: #374151;
+}
+
+.slider:hover::-moz-range-thumb {
+  background: #374151;
+}
+
+html.dark .slider::-webkit-slider-thumb {
+  background: #f3f4f6;
+  border-color: #111827;
+}
+
+html.dark .slider::-moz-range-thumb {
+  background: #f3f4f6;
+  border-color: #111827;
+}
+
+html.dark .slider:hover::-webkit-slider-thumb {
+  background: #d1d5db;
+}
+
+html.dark .slider:hover::-moz-range-thumb {
+  background: #d1d5db;
+}
+
 /* 全局模态框过渡动画（TodoList、FavoriteSitesSettings 共用） */
 .modal-enter-active,
 .modal-leave-active {

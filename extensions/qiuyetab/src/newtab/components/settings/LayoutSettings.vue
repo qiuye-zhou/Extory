@@ -187,14 +187,3 @@ const updatePositionPreview = (positionY: number) => {
     </div>
   </div>
 </template>
-
-<style scoped>
-/* 深色模式滑块 */
-.dark .slider::-webkit-slider-thumb {
-  border: 2px solid #374151;
-}
-
-.dark .slider::-moz-range-thumb {
-  border: 2px solid #374151;
-}
-</style>
