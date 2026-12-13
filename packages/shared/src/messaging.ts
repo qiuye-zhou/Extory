@@ -27,7 +27,10 @@ export async function sendMessage<R = unknown, T = unknown>(
   type: string,
   payload?: T,
 ): Promise<R> {
-  return browser.runtime.sendMessage({ type, payload } satisfies ExtensionMessage<T>)
+  return browser.runtime.sendMessage({
+    type,
+    payload,
+  } satisfies ExtensionMessage<T>)
 }
 
 /**
@@ -38,7 +41,10 @@ export async function sendTabMessage<R = unknown, T = unknown>(
   type: string,
   payload?: T,
 ): Promise<R> {
-  return browser.tabs.sendMessage(tabId, { type, payload } satisfies ExtensionMessage<T>)
+  return browser.tabs.sendMessage(tabId, {
+    type,
+    payload,
+  } satisfies ExtensionMessage<T>)
 }
 
 /**

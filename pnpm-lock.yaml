@@ -8,12 +8,36 @@ importers:
 
   .:
     devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.2.0
+        version: 10.2.0(eslint@10.17.0(jiti@2.7.0))
+      eslint-config-qiuye:
+        specifier: ^0.0.8
+        version: 0.0.8(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      eslint-plugin-prettier:
+        specifier: ^5.5.7
+        version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.2)
+      eslint-plugin-vue:
+        specifier: ^10.13.0
+        version: 10.13.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)))
+      globals:
+        specifier: ^17.15.0
+        version: 17.15.0
       prettier:
         specifier: 3.10.2
         version: 3.10.2
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.75.0
+        version: 8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
 
   apps/combined:
     dependencies:
@@ -170,9 +194,6 @@ importers:
         specifier: ^0.12.0
         version: 0.12.0
     devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -194,30 +215,12 @@ importers:
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.2.0
-        version: 10.2.0(eslint@10.17.0(jiti@2.7.0))
-      eslint-config-qiuye:
-        specifier: ^0.0.8
-        version: 0.0.8(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      eslint-plugin-prettier:
-        specifier: ^5.5.7
-        version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.2)
-      eslint-plugin-vue:
-        specifier: ^10.13.0
-        version: 10.13.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)))
       esno:
         specifier: ^4.8.0
         version: 4.8.0
       fs-extra:
         specifier: ^11.4.1
         version: 11.4.1
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
       npm-run-all:
         specifier: ^4.1.5
         version: 4.1.5
@@ -230,9 +233,6 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.75.0
-        version: 8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       unplugin-auto-import:
         specifier: ^21.1.0
         version: 21.1.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -258,9 +258,6 @@ importers:
         specifier: ^0.12.0
         version: 0.12.0
     devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
       '@iconify/vue':
         specifier: ^5.0.6
         version: 5.0.6(vue@3.5.47(typescript@6.0.3))
@@ -285,30 +282,12 @@ importers:
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.2.0
-        version: 10.2.0(eslint@10.17.0(jiti@2.7.0))
-      eslint-config-qiuye:
-        specifier: ^0.0.8
-        version: 0.0.8(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      eslint-plugin-prettier:
-        specifier: ^5.5.7
-        version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.2)
-      eslint-plugin-vue:
-        specifier: ^10.13.0
-        version: 10.13.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)))
       esno:
         specifier: ^4.8.0
         version: 4.8.0
       fs-extra:
         specifier: ^11.4.1
         version: 11.4.1
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
       npm-run-all:
         specifier: ^4.1.5
         version: 4.1.5
@@ -321,9 +300,6 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.75.0
-        version: 8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       unplugin-auto-import:
         specifier: ^21.1.0
         version: 21.1.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))

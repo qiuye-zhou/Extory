@@ -26,7 +26,6 @@ const isValidLocalBackground = (item: unknown): item is LocalBackground => {
   )
 }
 
-
 export const useSettingsStore = defineStore('settings', () => {
   const isSettingsLoaded = ref(false)
 
@@ -76,9 +75,7 @@ export const useSettingsStore = defineStore('settings', () => {
         ['default', 'custom', 'local'].includes(result.backgroundType)
       ) {
         backgroundType.value = result.backgroundType as
-          | 'default'
-          | 'custom'
-          | 'local'
+          'default' | 'custom' | 'local'
       }
       if (
         result.customBackground &&

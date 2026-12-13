@@ -121,7 +121,7 @@ async function pruneUnusedAssets(): Promise<void> {
   // 广度优先：被引用到的 chunk 内容继续参与下一轮匹配
   const reached = new Set<string>()
   let corpus = seeds.join('\n')
-  for (let changed = true; changed; ) {
+  for (let changed = true; changed;) {
     changed = false
     for (const file of candidates) {
       if (reached.has(file) || !corpus.includes(file)) continue
@@ -150,5 +150,3 @@ await assemble()
 await copyAppAssets()
 await pruneUnusedAssets()
 await writeManifest(ctx, getManifest)
-
-

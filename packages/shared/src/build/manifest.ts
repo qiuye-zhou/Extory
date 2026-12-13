@@ -36,10 +36,7 @@ const UNION_KEYS = new Set([
 ])
 
 /** 这些 key 做数组拼接合并 */
-const CONCAT_KEYS = new Set([
-  'content_scripts',
-  'web_accessible_resources',
-])
+const CONCAT_KEYS = new Set(['content_scripts', 'web_accessible_resources'])
 
 /** 这些 key 做对象浅合并 */
 const OBJECT_MERGE_KEYS = new Set(['commands', 'icons'])
@@ -74,7 +71,10 @@ export function mergeManifests(
         const existing = (merged[key] as unknown[] | undefined) ?? []
         merged[key] = [...existing, ...(value as unknown[])]
       } else if (OBJECT_MERGE_KEYS.has(key)) {
-        merged[key] = { ...((merged[key] as object) ?? {}), ...(value as object) }
+        merged[key] = {
+          ...((merged[key] as object) ?? {}),
+          ...(value as object),
+        }
       } else if (merged[key] !== undefined && merged[key] !== value) {
         throw new Error(
           `[extory] manifest 合并冲突：字段 "${key}" 在多个片段中定义了不同的值，请检查各功能包的 manifest 片段`,

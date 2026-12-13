@@ -20,11 +20,21 @@
     "dev:fullshot": "pnpm --filter @extory/shared build && pnpm --filter @extory/fullshot dev",
     "dev:codetool": "pnpm --filter @extory/shared build && pnpm --filter @extory/codetool dev",
     "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "pnpm -r run format",
     "clean": "pnpm -r run clear"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-config-qiuye": "^0.0.8",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "prettier": "3.10.2",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

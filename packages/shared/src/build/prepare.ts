@@ -45,7 +45,11 @@ export async function runPrepare(
         '"./main.ts"',
         `"http://localhost:${port}/${view}/main.ts"`,
       )
-      await fs.writeFile(ctx.r(`extension/dist/${view}/index.html`), data, 'utf-8')
+      await fs.writeFile(
+        ctx.r(`extension/dist/${view}/index.html`),
+        data,
+        'utf-8',
+      )
       log(
         'Vite',
         `${view}: dev server started at http://localhost:${port}/${view}/index.html`,

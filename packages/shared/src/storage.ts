@@ -112,6 +112,7 @@ export function createNamespacedStorage(prefix: string): NamespacedStorage {
     getKey,
     getValue: <T>(key: string, defaultValue: T) =>
       getStorageValue<T>(getKey(key), defaultValue),
-    setValue: <T>(key: string, value: T) => setStorageValue<T>(getKey(key), value),
+    setValue: <T>(key: string, value: T) =>
+      setStorageValue<T>(getKey(key), value),
   }
 }

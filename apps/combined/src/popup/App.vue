@@ -171,7 +171,9 @@ const tools = [
           {{ tool.label }}
         </button>
       </div>
-      <div class="mt-3 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+      <div
+        class="mt-3 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+      >
         <button
           type="button"
           class="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 transition-colors cursor-pointer hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
@@ -233,7 +235,10 @@ const tools = [
             </label>
           </div>
 
-          <ul v-if="history.length" class="max-h-40 space-y-0.5 overflow-y-auto">
+          <ul
+            v-if="history.length"
+            class="max-h-40 space-y-0.5 overflow-y-auto"
+          >
             <li v-for="item in history" :key="item.id">
               <button
                 type="button"

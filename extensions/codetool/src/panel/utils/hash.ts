@@ -2,12 +2,7 @@
 import CryptoJS from 'crypto-js'
 
 export type HashAlgo =
-  | 'MD5'
-  | 'SHA1'
-  | 'SHA224'
-  | 'SHA256'
-  | 'SHA384'
-  | 'SHA512'
+  'MD5' | 'SHA1' | 'SHA224' | 'SHA256' | 'SHA384' | 'SHA512'
 
 export interface HashAlgoInfo {
   algo: HashAlgo
