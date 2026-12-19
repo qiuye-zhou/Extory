@@ -1,10 +1,38 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
+import { getNewtabEnabled, setNewtabEnabled } from '@extory/shared'
 import { useSettingsStore } from '../../store/modules/settings'
 import { storeToRefs } from 'pinia'
 
 const settingsStore = useSettingsStore()
 const { showTimeDisplay, searchBarPositionY } = storeToRefs(settingsStore)
+
+// 新标签页接管开关
+const newtabEnabled = ref(true)
+const newtabSaving = ref(false)
+
+onMounted(async () => {
+  try {
+    newtabEnabled.value = await getNewtabEnabled()
+  } catch (err) {
+    console.error('读取新标签页开关失败:', err)
+  }
+})
+
+const toggleNewtab = async () => {
+  if (newtabSaving.value) return
+  newtabSaving.value = true
+  const next = !newtabEnabled.value
+  try {
+    await setNewtabEnabled(next)
+    newtabEnabled.value = next
+  } catch (err) {
+    console.error('保存新标签页开关失败:', err)
+  } finally {
+    newtabSaving.value = false
+  }
+}
 
 // 更新时间显示设置
 const updateTimeDisplay = async (value: boolean) => {
@@ -36,6 +64,50 @@ const updatePositionPreview = (positionY: number) => {
 
     <!-- 显示设置 -->
     <div class="space-y-6">
+      <!-- 新标签页开关 -->
+      <div
+        class="bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800 p-6"
+      >
+        <h4
+          class="text-base font-medium text-gray-800 dark:text-gray-200 mb-4 flex items-center"
+        >
+          <Icon icon="mdi:tab-plus" class="text-lg mr-2 text-gray-400" />
+          新标签页
+        </h4>
+
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex-1">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >启用自定义新标签页</label
+            >
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              关闭后新建标签页将使用浏览器默认页面，可在扩展弹窗中重新开启
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="newtabEnabled"
+            aria-label="启用自定义新标签页"
+            :disabled="newtabSaving"
+            @click="toggleNewtab"
+            :class="[
+              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ease-in-out focus:ring-2 focus:ring-gray-900/70 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-gray-100/70',
+              newtabEnabled
+                ? 'bg-gray-900 dark:bg-gray-100'
+                : 'bg-gray-200 dark:bg-gray-700',
+            ]"
+          >
+            <span
+              :class="[
+                'inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ease-in-out dark:bg-gray-900',
+                newtabEnabled ? 'translate-x-6' : 'translate-x-1',
+              ]"
+            />
+          </button>
+        </div>
+      </div>
+
       <div
         class="bg-white dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-800 p-6"
       >

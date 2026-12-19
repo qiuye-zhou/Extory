@@ -141,3 +141,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   return true // 保持消息通道开放以等待异步响应
 })
+
+// ---- 自定义新标签页（可运行时开关）----
+// 不使用 manifest 的 chrome_url_overrides：它是静态配置，无法在运行时关闭。
+// 改为监听新标签页创建事件，在设置开启时把浏览器默认新标签页替换为扩展页面。
+const NEWTAB_ENABLED_KEY = 'newtab:enabled'
+const NEWTAB_PAGE = 'dist/newtab/index.html'
+const BROWSER_NEWTAB_URL_RE =
+  /^(?:(?:chrome|edge|brave|opera|vivaldi):\/\/newtab\/?|chrome-search:\/\/local-ntp\/.*|about:newtab\/?)$/i
+
+let newtabEnabledCache = null
+
+function isBrowserNewTabUrl(url) {
+  return typeof url === 'string' && BROWSER_NEWTAB_URL_RE.test(url)
+}
+
+async function isNewTabEnabled() {
+  if (newtabEnabledCache !== null) return newtabEnabledCache
+  try {
+    const stored = await chrome.storage.local.get(NEWTAB_ENABLED_KEY)
+    newtabEnabledCache = stored[NEWTAB_ENABLED_KEY] !== false
+  } catch {
+    newtabEnabledCache = true
+  }
+  return newtabEnabledCache
+}
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local' || !(NEWTAB_ENABLED_KEY in changes)) return
+  newtabEnabledCache = changes[NEWTAB_ENABLED_KEY].newValue !== false
+})
+
+chrome.tabs.onCreated.addListener(async (tab) => {
+  if (!tab || typeof tab.id !== 'number') return
+  const url = tab.pendingUrl || tab.url || ''
+  if (!isBrowserNewTabUrl(url)) return
+  if (!(await isNewTabEnabled())) return
+
+  try {
+    await chrome.tabs.update(tab.id, {
+      url: chrome.runtime.getURL(NEWTAB_PAGE),
+    })
+  } catch (err) {
+    console.warn('[qiuyetab] 打开自定义新标签页失败:', err)
+  }
+})

@@ -49,9 +49,8 @@ export async function getManifest(): Promise<Manifest.WebExtensionManifest> {
     ],
   }
 
-  // qiuyetab：接管新标签页
+  // qiuyetab：新标签页由 background 监听 tabs.onCreated 按设置接管（可运行时开关）
   const qiuyetab: ManifestFragment = {
-    chrome_url_overrides: { newtab: './dist/newtab/index.html' },
     permissions: ['tabs', 'storage', 'activeTab'],
   }
 

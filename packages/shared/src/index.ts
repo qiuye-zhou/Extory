@@ -8,3 +8,4 @@
 export * from './storage'
 export * from './messaging'
 export * from './fullshot-history'
+export * from './newtab'

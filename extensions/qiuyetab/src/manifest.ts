@@ -20,9 +20,8 @@ export async function getManifest() {
       },
       default_popup: './dist/popup/index.html',
     },
-    chrome_url_overrides: {
-      newtab: './dist/newtab/index.html',
-    },
+    // 新标签页由 background 监听 tabs.onCreated 按设置接管（可运行时开关），
+    // 不使用静态的 chrome_url_overrides
     icons: {
       16: './assets/logo-16.png',
       48: './assets/logo-48.png',
