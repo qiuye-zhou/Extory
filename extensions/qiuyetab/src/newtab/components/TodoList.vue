@@ -126,14 +126,19 @@ const handleImport = async (event: Event) => {
   const file = target.files?.[0]
   if (!file) return
 
-  const text = await file.text()
-  const count = await importFromMarkdown(text)
-  if (count > 0) {
-    showSuccess(`成功导入 ${count} 条待办`)
-  } else {
-    showInfo('未找到可导入的待办项')
+  try {
+    const text = await file.text()
+    const count = await importFromMarkdown(text)
+    if (count > 0) {
+      showSuccess(`成功导入 ${count} 条待办`)
+    } else {
+      showInfo('未找到可导入的待办项')
+    }
+  } catch (err) {
+    showInfo((err as Error)?.message || '导入失败，请检查文件内容')
+  } finally {
+    target.value = ''
   }
-  target.value = ''
 }
 
 const isOverdue = (todo: TodoItem) => {

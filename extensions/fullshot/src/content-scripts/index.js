@@ -354,7 +354,7 @@ async function saveJob(job) {
   const rawLimit = Number(stored[HISTORY_LIMIT_KEY])
   const limit =
     Number.isFinite(rawLimit) && rawLimit >= 1
-      ? Math.min(50, Math.floor(rawLimit))
+      ? Math.min(20, Math.floor(rawLimit))
       : DEFAULT_HISTORY_LIMIT
 
   const previous = Array.isArray(stored[HISTORY_KEY]) ? stored[HISTORY_KEY] : []

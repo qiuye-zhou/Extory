@@ -25,8 +25,8 @@ import {
 } from '@/utils/capture'
 import { buildPdf, type PdfImagePage } from '@/utils/pdf'
 import logoMark from '@/assets/logo-mark.png'
-import ThemeToggle from '@/components/ThemeToggle.vue'
-import { useTheme } from '@/composables/useTheme'
+import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
+import { useTheme } from '@extory/shared/theme'
 
 interface LoadedTile {
   bitmap: ImageBitmap
@@ -91,21 +91,19 @@ const pageAspect = computed(() => {
     : size.width / size.height
 })
 
-// 只有会改变分页边界的设置才需要重新分页；
-// 清晰度只影响导出、页眉页脚只影响绘制内容，均不重置页面编辑。
+// 纸张、方向、页边距与页眉页脚都会改变可排版区域高度，需要重新分页；
+// 清晰度与 JPEG 质量只影响导出结果，不触发重新分页。
 watch(
-  () => [settings.size, settings.orientation, settings.margin],
+  () => [
+    settings.size,
+    settings.orientation,
+    settings.margin,
+    settings.header,
+    settings.footer,
+  ],
   () => {
     if (!job.value) return
     refreshPages()
-    schedulePreview()
-  },
-)
-
-watch(
-  () => [settings.header, settings.footer],
-  () => {
-    if (!job.value) return
     schedulePreview()
   },
 )

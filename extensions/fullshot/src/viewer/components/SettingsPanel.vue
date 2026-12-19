@@ -216,7 +216,7 @@ const segmentOff =
         <p
           class="pt-1 text-[11px] leading-relaxed text-gray-400 dark:text-gray-500"
         >
-          修改纸张、方向或页边距会重新分页；已设置的旋转与删除会按页序尽量保留，不会因清晰度或页眉页脚调整而重置。
+          修改纸张、方向、页边距或页眉页脚会重新分页；已设置的旋转与删除会按页序尽量保留，不会因清晰度调整而重置。
         </p>
       </section>
 

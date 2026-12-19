@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTheme, type ThemeMode } from '@/composables/useTheme'
+import { useTheme, type ThemeMode } from '../theme'
 
 const { theme, cycleTheme } = useTheme()
 
@@ -34,6 +34,7 @@ const title = computed(
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
+      aria-hidden="true"
     >
       <circle cx="12" cy="12" r="4" />
       <path
@@ -50,6 +51,7 @@ const title = computed(
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
+      aria-hidden="true"
     >
       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
@@ -63,6 +65,7 @@ const title = computed(
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
+      aria-hidden="true"
     >
       <circle cx="12" cy="12" r="9" />
       <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />

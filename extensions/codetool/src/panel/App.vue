@@ -9,17 +9,18 @@ import {
 } from 'vue'
 
 import TabBar from './components/TabBar.vue'
-import ThemeToggle from './components/ThemeToggle.vue'
+import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
 import logoMark from '@/assets/logo-mark.png'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@extory/shared/theme'
 
 const { initTheme, disposeTheme } = useTheme()
 
-// 各功能标签页（懒加载）
+// 各功能标签页（懒加载）；codec 标记使用 CodecPanel 的标签，底栏才显示对应快捷键
 const tabs = [
   {
     id: 'base64',
     label: 'Base64',
+    codec: true,
     component: defineAsyncComponent(
       () => import('./components/tabs/Base64Tab.vue'),
     ),
@@ -27,6 +28,7 @@ const tabs = [
   {
     id: 'url',
     label: 'URL',
+    codec: true,
     component: defineAsyncComponent(
       () => import('./components/tabs/UrlTab.vue'),
     ),
@@ -34,6 +36,7 @@ const tabs = [
   {
     id: 'unicode',
     label: 'Unicode',
+    codec: true,
     component: defineAsyncComponent(
       () => import('./components/tabs/UnicodeTab.vue'),
     ),
@@ -41,6 +44,7 @@ const tabs = [
   {
     id: 'html',
     label: 'HTML 实体',
+    codec: true,
     component: defineAsyncComponent(
       () => import('./components/tabs/HtmlEntityTab.vue'),
     ),
@@ -48,6 +52,7 @@ const tabs = [
   {
     id: 'hex',
     label: 'Hex',
+    codec: true,
     component: defineAsyncComponent(
       () => import('./components/tabs/HexTab.vue'),
     ),
@@ -169,13 +174,15 @@ function onKeydown(e: KeyboardEvent) {
       class="flex h-7 shrink-0 items-center gap-3 overflow-x-auto border-t border-gray-200 bg-white px-3 text-[11px] text-gray-400 whitespace-nowrap dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500"
     >
       <span><kbd>Alt+1~9</kbd> 切换标签</span>
-      <span class="hidden md:inline">
-        <kbd>Ctrl+Enter</kbd> 编码 · <kbd>Ctrl+Shift+Enter</kbd> 解码
-      </span>
-      <span class="hidden md:inline">
-        <kbd>Ctrl+Shift+S</kbd> 交换 · <kbd>Ctrl+Shift+C</kbd> 复制 ·
-        <kbd>Ctrl+Shift+L</kbd> 清空
-      </span>
+      <template v-if="current.codec">
+        <span class="hidden md:inline">
+          <kbd>Ctrl+Enter</kbd> 编码 · <kbd>Ctrl+Shift+Enter</kbd> 解码
+        </span>
+        <span class="hidden md:inline">
+          <kbd>Ctrl+Shift+S</kbd> 交换 · <kbd>Ctrl+Shift+C</kbd> 复制 ·
+          <kbd>Ctrl+Shift+L</kbd> 清空
+        </span>
+      </template>
       <span class="ml-auto text-gray-500 dark:text-gray-400">
         {{ current.label }}
       </span>

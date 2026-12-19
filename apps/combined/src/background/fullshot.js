@@ -61,10 +61,13 @@ async function ensureContentScript(tabId) {
 }
 
 async function startCapture(tab) {
-  if (!tab?.id) return
+  if (!tab?.id) {
+    return { ok: false, error: '未找到可截图的活动标签页' }
+  }
   if (isRestrictedUrl(tab.url)) {
-    await fail('当前页面不支持截图（浏览器内部页面或扩展商店）')
-    return
+    const error = '当前页面不支持截图（浏览器内部页面或扩展商店）'
+    await fail(error)
+    return { ok: false, error }
   }
 
   await chrome.storage.local.remove(ERROR_KEY)
@@ -81,8 +84,11 @@ async function startCapture(tab) {
       type: 'fullshot:start',
     })
     if (res?.ok === false) throw new Error(res.error || '启动截图失败')
+    return { ok: true }
   } catch (err) {
-    await fail(err?.message || String(err))
+    const error = err?.message || String(err)
+    await fail(error)
+    return { ok: false, error }
   }
 }
 
@@ -152,21 +158,24 @@ async function handleMessage(message, sender) {
     case 'fullshot:start': {
       if (message.tabId) {
         const tab = await chrome.tabs.get(message.tabId)
-        await startCapture(tab)
-      } else {
-        const [tab] = await chrome.tabs.query({
-          active: true,
-          currentWindow: true,
-        })
-        await startCapture(tab)
+        return await startCapture(tab)
       }
-      return { ok: true }
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      })
+      return await startCapture(tab)
     }
 
     case 'fullshot:open-last': {
       const store = await chrome.storage.local.get(LAST_JOB_KEY)
       const last = store[LAST_JOB_KEY]
       if (!last?.id) return { ok: false, error: '暂无截图记录' }
+      const jobKey = JOB_PREFIX + last.id
+      const jobStore = await chrome.storage.local.get(jobKey)
+      if (!jobStore[jobKey]) {
+        return { ok: false, error: '该截图数据已被清理，请重新截图' }
+      }
       await openViewer(last.id)
       return { ok: true }
     }

@@ -321,12 +321,16 @@ watch(searchQuery, (newQuery) => {
 const handleGlobalKeydown = (e: KeyboardEvent) => {
   const el = searchInputRef.value
   if (!el) return
-  // 如果当前焦点已在输入框/文本区域/选择框中，不处理
+  // 输入法组合输入过程中不劫持按键
+  if (e.isComposing) return
+  // 如果当前焦点已在输入框/文本区域/选择框或按钮链接上，不处理
   const active = document.activeElement
   if (
     active?.tagName === 'INPUT' ||
     active?.tagName === 'TEXTAREA' ||
     active?.tagName === 'SELECT' ||
+    active?.tagName === 'BUTTON' ||
+    active?.tagName === 'A' ||
     (active as HTMLElement)?.isContentEditable
   ) {
     return
@@ -338,6 +342,8 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
   // 忽略修饰键、功能键、快捷键
   if (e.ctrlKey || e.altKey || e.metaKey) return
   if (e.key.length > 1 && e.key !== 'Backspace') return
+  // 空搜索框按空格通常是滚动页面，不劫持
+  if (e.key === ' ' && !searchQuery.value) return
   // 聚焦搜索框，如果是可输入字符则追加到搜索词
   el.focus()
   if (e.key === 'Backspace') {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import webExtensionPolyfill from 'webextension-polyfill'
 import {
   DEFAULT_HISTORY_LIMIT,
@@ -9,22 +9,34 @@ import {
   saveHistoryLimit,
   type FullshotHistoryEntry,
 } from '@extory/shared'
+import { useTheme } from '@extory/shared/theme'
+import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
 
 import BottomOperation from '@qiuyetab/popup/components/BottomOperation.vue'
-import HeadArea from '@qiuyetab/popup/components/HeadArea.vue'
+import TimeClock from '@qiuyetab/popup/components/TimeClock.vue'
+import { useGlobalStore } from '@qiuyetab/popup/store/modules/global'
+import logoMark from '@/assets/logo-mark.png'
 
 // 使用 browser API
 const browser = webExtensionPolyfill
 
+const globalStore = useGlobalStore()
+const { initTheme, disposeTheme } = useTheme()
+
 const tip = ref('')
+const captureBusy = ref(false)
 const history = ref<FullshotHistoryEntry[]>([])
 const historyOpen = ref(false)
 const historyLimit = ref(DEFAULT_HISTORY_LIMIT)
 
+let tipTimer: ReturnType<typeof setTimeout> | undefined
+
 function showTip(message: string) {
   tip.value = message
-  setTimeout(() => {
+  if (tipTimer !== undefined) clearTimeout(tipTimer)
+  tipTimer = setTimeout(() => {
     tip.value = ''
+    tipTimer = undefined
   }, 2500)
 }
 
@@ -53,12 +65,15 @@ const openSite = async (url: string) => {
     await browser.tabs.create({ url })
   } catch (err) {
     console.error('打开标签页失败:', err)
+    return
   }
   window.close()
 }
 
 // FullShot：当前页整页截图（background 会查询激活标签页并注入截图脚本）
 const startCapture = async () => {
+  if (captureBusy.value) return
+  captureBusy.value = true
   try {
     const res = (await browser.runtime.sendMessage({
       type: 'fullshot:start',
@@ -70,6 +85,8 @@ const startCapture = async () => {
     window.close()
   } catch (err) {
     showTip(err instanceof Error ? err.message : String(err))
+  } finally {
+    captureBusy.value = false
   }
 }
 
@@ -128,7 +145,15 @@ const saveLimit = async () => {
   }
 }
 
-onMounted(loadHistory)
+onMounted(() => {
+  initTheme()
+  void loadHistory()
+})
+
+onUnmounted(() => {
+  disposeTheme()
+  if (tipTimer !== undefined) clearTimeout(tipTimer)
+})
 
 // CodeTool：打开编码工具面板窗口（与原右键菜单行为一致）
 const openPanel = async () => {
@@ -146,37 +171,109 @@ const openPanel = async () => {
 }
 
 const tools = [
-  { label: '整页截图', action: startCapture },
-  { label: '最近截图', action: openLastCapture },
-  { label: '编码工具', action: openPanel },
+  { id: 'capture', label: '整页截图', action: startCapture },
+  { id: 'history', label: '最近截图', action: openLastCapture },
+  { id: 'panel', label: '编码工具', action: openPanel },
 ]
 </script>
 
 <template>
   <div
-    class="w-80 bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900"
+    class="w-80 bg-linear-to-br from-gray-50 to-gray-100 text-gray-900 dark:from-gray-800 dark:to-gray-900 dark:text-gray-100"
   >
-    <!-- 头部区域（qiuyetab：时钟） -->
-    <HeadArea />
+    <!-- 头部区域：品牌 + 版本 + 时钟 + 主题切换 -->
+    <header class="border-b border-gray-200 p-4 dark:border-gray-800">
+      <div class="flex items-center gap-3">
+        <img :src="logoMark" alt="Extory" class="h-9 w-9 shrink-0" />
+        <div class="min-w-0 flex-1">
+          <div class="mb-0.5 flex items-center gap-2">
+            <h1
+              class="truncate text-base font-bold text-gray-800 dark:text-gray-100"
+            >
+              Extory 工具箱
+            </h1>
+            <span
+              class="shrink-0 rounded-full bg-gray-200/70 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 tabular-nums dark:bg-gray-700 dark:text-gray-300"
+            >
+              v{{ globalStore.appVersion }}
+            </span>
+          </div>
+          <p class="truncate text-[11px] text-gray-500 dark:text-gray-400">
+            整页截图 · 编码工具 · 极简新标签页
+          </p>
+        </div>
+        <TimeClock />
+        <ThemeToggle />
+      </div>
+    </header>
 
     <!-- 工具入口（FullShot / CodeTool） -->
-    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+    <div class="border-b border-gray-200 p-4 dark:border-gray-800">
       <div class="grid grid-cols-3 gap-2">
         <button
           v-for="tool in tools"
-          :key="tool.label"
-          class="flex flex-col items-center justify-center rounded-lg bg-white px-2 py-3 text-xs text-gray-600 transition-colors cursor-pointer hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+          :key="tool.id"
+          type="button"
+          class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2 py-3 text-xs font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-gray-600 dark:hover:bg-gray-700 dark:focus-visible:ring-gray-100/70"
+          :disabled="tool.id === 'capture' && captureBusy"
           @click="tool.action"
         >
-          {{ tool.label }}
+          <svg
+            v-if="tool.id === 'capture'"
+            viewBox="0 0 24 24"
+            class="h-5 w-5 text-gray-500 dark:text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="8.5" cy="10" r="1.5" />
+            <path d="m21 15-5-5L5 19" />
+          </svg>
+          <svg
+            v-else-if="tool.id === 'history'"
+            viewBox="0 0 24 24"
+            class="h-5 w-5 text-gray-500 dark:text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <svg
+            v-else
+            viewBox="0 0 24 24"
+            class="h-5 w-5 text-gray-500 dark:text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 8-4 4 4 4" />
+            <path d="m16 8 4 4-4 4" />
+            <path d="m13.5 6-3 12" />
+          </svg>
+          <span>{{
+            tool.id === 'capture' && captureBusy ? '启动中…' : tool.label
+          }}</span>
         </button>
       </div>
+
       <div
         class="mt-3 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
       >
         <button
           type="button"
-          class="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 transition-colors cursor-pointer hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+          class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:text-gray-200 dark:hover:bg-gray-700 dark:focus-visible:ring-gray-100/70"
           :aria-expanded="historyOpen"
           @click="historyOpen = !historyOpen"
         >
@@ -188,6 +285,7 @@ const tools = [
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />
@@ -195,7 +293,7 @@ const tools = [
           最近记录
           <span
             v-if="history.length"
-            class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-300"
+            class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 tabular-nums dark:bg-gray-700 dark:text-gray-300"
           >
             {{ history.length }}
           </span>
@@ -208,6 +306,7 @@ const tools = [
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path d="m6 9 6 6 6-6" />
           </svg>
@@ -228,7 +327,8 @@ const tools = [
                 min="1"
                 :max="MAX_HISTORY_LIMIT"
                 step="1"
-                class="w-10 rounded-md border border-gray-200 bg-white px-1 py-0.5 text-center text-[10px] text-gray-600 outline-none focus:border-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                aria-label="最多保留的历史记录条数"
+                class="w-10 rounded-md border border-gray-200 bg-white px-1 py-0.5 text-center text-[10px] text-gray-600 tabular-nums outline-none focus:border-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:focus:border-gray-100"
                 @change="saveLimit"
               />
               <span>条</span>
@@ -242,7 +342,8 @@ const tools = [
             <li v-for="item in history" :key="item.id">
               <button
                 type="button"
-                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:bg-gray-700 dark:focus-visible:ring-gray-100/70"
+                :title="item.title || '未命名页面'"
                 @click="openJob(item)"
               >
                 <span
@@ -250,7 +351,7 @@ const tools = [
                 >
                   {{ item.title || '未命名页面' }}
                 </span>
-                <span class="text-[10px] text-gray-400">
+                <span class="text-[10px] text-gray-400 tabular-nums">
                   {{ formatHistoryTime(item.createdAt) }}
                 </span>
               </button>
@@ -262,7 +363,14 @@ const tools = [
         </div>
       </div>
 
-      <p v-if="tip" class="mt-2 text-xs text-red-500">{{ tip }}</p>
+      <p
+        v-if="tip"
+        class="mt-2 text-xs text-red-500"
+        role="status"
+        aria-live="polite"
+      >
+        {{ tip }}
+      </p>
     </div>
 
     <!-- 底部收藏网站（qiuyetab） -->

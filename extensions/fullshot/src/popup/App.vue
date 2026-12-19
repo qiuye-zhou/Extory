@@ -2,8 +2,8 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import logoMark from '@/assets/logo-mark.png'
 import { useGlobalStore } from './store/modules/global'
-import { useTheme } from '@/composables/useTheme'
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import { useTheme } from '@extory/shared/theme'
+import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
 import {
   DEFAULT_HISTORY_LIMIT,
   MAX_HISTORY_LIMIT,

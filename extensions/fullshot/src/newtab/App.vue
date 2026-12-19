@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
 import { useGlobalStore } from './store/modules/global'
-import { useTheme } from '@/composables/useTheme'
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import { useTheme } from '@extory/shared/theme'
+import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
 
 const globalStore = useGlobalStore()
 const { initTheme, disposeTheme } = useTheme()
