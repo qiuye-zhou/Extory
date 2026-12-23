@@ -2,11 +2,15 @@
 
 一套浏览器扩展 monorepo：每个功能既能独立构建为单独的扩展，也能合并构建为一体化的「工具箱」扩展。
 
+<p align="center">
+  <img src="logo.png" alt="Extory" width="96" />
+</p>
+
 <p>
   <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-171717" />
-  <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42b883" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178c6" />
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-7-646cff" />
+  <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3.5-42b883" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6.0-3178c6" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff" />
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-workspace-f69220" />
 </p>
 
@@ -15,8 +19,8 @@
 | 包 | 说明 | 能力 |
 | --- | --- | --- |
 | `apps/combined` | **Extory 工具箱**（聚合版） | 在一个扩展内集成新标签页、整页截图转 PDF、编码工具面板 |
-| `extensions/qiuyetab` | **QiuyeTab** 新标签页 | 时钟问候、智能搜索与推荐、常用网站、主题/背景、待办事项 |
-| `extensions/fullshot` | **FullShot** 整页截图转 PDF | 整页长截图、预览编辑、分页 PDF / 长图导出、历史记录 |
+| `extensions/qiuyetab` | **QiuyeTab** 新标签页 | 时钟问候、智能搜索与推荐、常用网站、主题/背景、待办事项、可开关的自定义新标签页 |
+| `extensions/fullshot` | **FullShot** 整页截图转 PDF | 整页长截图、预览编辑、分页 PDF / 长图导出、历史上限可配的截图记录 |
 | `extensions/codetool` | **CodeTool** 编码工具面板 | Base64 / URL / Unicode / HTML 实体 / Hex / JWT / 时间戳 / Hash / 进制转换 |
 
 > 聚合版 `combined` 会复用三个功能包的构建产物，并按功能命名空间组装，适合作为单一扩展分发；三个 `extensions/*` 也可以各自独立打包。
@@ -37,7 +41,7 @@ Extory/
 │  ├─ fullshot/          # 功能包：整页截图转 PDF
 │  └─ codetool/          # 功能包：编码工具面板
 ├─ packages/
-│  └─ shared/            # 公共代码：运行时工具 + 构建工具
+│  └─ shared/            # 公共代码：运行时工具、主题与 UI 组件、构建工具
 ├─ pnpm-workspace.yaml   # workspace 划分
 ├─ tsconfig.base.json    # 基础 TS 配置
 └─ package.json          # 根脚本入口
@@ -93,6 +97,8 @@ pnpm build
 | `pnpm dev:fullshot` | 构建公共包并启动 FullShot 开发模式 |
 | `pnpm dev:codetool` | 构建公共包并启动 CodeTool 开发模式 |
 | `pnpm typecheck` | 全仓库 TypeScript 类型检查 |
+| `pnpm lint` | 全仓库 ESLint 检查 |
+| `pnpm lint:fix` | 全仓库 ESLint 自动修复 |
 | `pnpm format` | 全仓库 Prettier 格式化 |
 | `pnpm clean` | 清理各包构建产物 |
 
@@ -113,8 +119,10 @@ pnpm build
 
 - `@extory/shared`：运行时工具，供扩展 UI 使用：
   - `storage` / `messaging`：`local` + `sync` 分层读写；
-  - `fullshot-history`：FullShot 截图历史的读写、上限裁剪与时间格式化，独立版与聚合版 popup 共用。
-- `@extory/shared/styles.css`：三个扩展共用的样式基础层（字体、选中态、键盘焦点、细滚动条、`prefers-reduced-motion` 动效降级）。在各包 `src/style/main.css` 中紧跟 `@import 'tailwindcss'` 之后引入。
+  - `fullshot-history`：FullShot 截图历史的读写、上限裁剪与时间格式化，独立版与聚合版 popup 共用；
+  - `newtab`：自定义新标签页开关（`newtab:enabled`）的读取与保存。
+- `@extory/shared/theme` 与 `@extory/shared/ui/ThemeToggle.vue`：主题状态 composable（`light` / `dark` / `auto`，存储键 `theme`）与主题切换按钮，CodeTool、FullShot 与聚合版弹窗共用同一份实现。
+- `@extory/shared/styles.css`：三个扩展共用的样式基础层（字体、选中态、键盘焦点、细滚动条、`prefers-reduced-motion` 动效降级）。在各包 `src/style/main.css` 中紧跟 `@import 'tailwindcss'` 之后引入；共享 UI 组件目录通过 `@source` 纳入 Tailwind 扫描范围。
 - `@extory/shared/build`：构建工具，供各包的 `scripts/` 与 `vite.config.ts` 使用：
   - `createBuildContext`：统一路径与环境判断；
   - `writeManifest`：输出 `manifest.json`；
@@ -133,6 +141,21 @@ pnpm build
 | 其他单值字段（`action`、`background` 等） | 值冲突时直接报错，避免静默覆盖 |
 
 聚合版后台由 `apps/combined/src/background/index.js` 统一组装：`onInstalled` 时只清理一次右键菜单，再依次调用各功能导出的 `installMenus` 重建，避免独立版本中的重复清理。
+
+### 自定义新标签页开关
+
+自定义新标签页不使用 manifest 的 `chrome_url_overrides`（该字段是静态配置，无法在运行时关闭），而是由 background 监听 `chrome.tabs.onCreated`：当新建的标签页是浏览器默认新标签页（`chrome://newtab/`、`edge://newtab/`、`about:newtab` 等）且开关为开启时，把它导航到扩展的新标签页；开关关闭时不做处理，使用浏览器默认新标签页。
+
+开关存储在 `chrome.storage.local` 的 `newtab:enabled`，缺省为开启，可在以下位置切换：
+
+- 聚合版 / QiuyeTab 的扩展弹窗；
+- 新标签页的设置面板 → 布局设置 → 新标签页。
+
+> 关闭后仍可通过扩展弹窗重新开启；开启状态下新建标签页会先短暂显示浏览器默认页再跳转到自定义页面。
+
+### 主题
+
+主题模式（浅色 / 深色 / 跟随系统）存储在 `chrome.storage.local` 的 `theme`，通过 `document.documentElement` 上的 `dark` 类切换样式，与 Tailwind 的 `@custom-variant dark` 配合。主题切换按钮与逻辑统一由 `@extory/shared` 提供。
 
 ## 许可证
 
