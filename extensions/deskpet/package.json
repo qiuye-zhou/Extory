@@ -3,7 +3,7 @@
   "displayName": "Extory 桌宠",
   "private": true,
   "version": "0.1.0",
-  "description": "浏览器网页桌宠：可自定义形象、支持拖拽与白黑名单，并可通过 OpenAI 兼容接口进行 AI 对话",
+  "description": "浏览器网页桌宠：使用 Live2D 模型渲染，支持拖拽与白黑名单，并可通过 OpenAI 兼容接口进行 AI 对话",
   "keywords": [
     "browser-extension",
     "deskpet",
@@ -30,6 +30,10 @@
   },
   "dependencies": {
     "@extory/shared": "workspace:*",
+    "@pixi/core": "^6.5.10",
+    "@pixi/unsafe-eval": "^6.5.10",
+    "pixi-live2d-display": "^0.4.0",
+    "pixi.js": "^6.5.10",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",
     "webextension-polyfill": "^0.12.0"

@@ -1,0 +1,9 @@
+{
+  "models": [
+    {
+      "id": "hiyori",
+      "name": "Hiyori",
+      "model": "hiyori/Hiyori.model3.json"
+    }
+  ]
+}

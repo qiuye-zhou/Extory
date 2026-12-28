@@ -3,17 +3,14 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import webExtensionPolyfill from 'webextension-polyfill'
 import {
   DEFAULT_DESKPET_AI_CONFIG,
+  DEFAULT_DESKPET_NAME,
   DEFAULT_DESKPET_POSITION,
   DEFAULT_DESKPET_SETTINGS,
   DESKPET_SIZE_PX,
-  DESKPET_VARIANTS,
-  DESKPET_VARIANT_DEFAULT_NAMES,
   getDeskpetAiConfig,
-  getDeskpetCustomImage,
   getDeskpetEnabled,
   getDeskpetSettings,
   setDeskpetAiConfig,
-  setDeskpetCustomImage,
   setDeskpetEnabled,
   setDeskpetPosition,
   setDeskpetSettings,
@@ -21,7 +18,6 @@ import {
   type DeskpetSettings,
   type DeskpetSiteMode,
   type DeskpetSize,
-  type DeskpetVariant,
 } from '@extory/shared'
 import { useTheme } from '@extory/shared/theme'
 import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
@@ -33,16 +29,18 @@ interface ChatTestResponse {
   error?: string
 }
 
+interface Live2dModelEntry {
+  id: string
+  name: string
+  model: string
+}
+
 const browser = webExtensionPolyfill
 const { initTheme, disposeTheme } = useTheme()
 
 const enabled = ref(false)
-const settings = ref<DeskpetSettings>({
-  ...DEFAULT_DESKPET_SETTINGS,
-  variantNames: { ...DEFAULT_DESKPET_SETTINGS.variantNames },
-})
+const settings = ref<DeskpetSettings>({ ...DEFAULT_DESKPET_SETTINGS })
 const sitesText = ref('')
-const customImage = ref<string | null>(null)
 const aiForm = ref<DeskpetAiConfig>({ ...DEFAULT_DESKPET_AI_CONFIG })
 
 const loading = ref(true)
@@ -50,8 +48,8 @@ const showApiKey = ref(false)
 const aiSaving = ref(false)
 const aiTesting = ref(false)
 const aiResult = ref<{ ok: boolean; message: string } | null>(null)
-const customBusy = ref(false)
-const fileInput = ref<HTMLInputElement | null>(null)
+const live2dModels = ref<Live2dModelEntry[]>([])
+const live2dModelsError = ref('')
 const toast = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -77,16 +75,6 @@ const sitePlaceholder = computed(() =>
     : '例如：\nmail.google.com\n*.example.com',
 )
 
-const customPreview = computed(() => customImage.value || '')
-
-/** 当前选中形象的名称（与上方卡片下方名称输入框共用同一份数据） */
-const activeVariantName = computed({
-  get: () => settings.value.variantNames[settings.value.variant] || '',
-  set: (value: string) => {
-    settings.value.variantNames[settings.value.variant] = value
-  },
-})
-
 function showToast(message: string) {
   toast.value = message
   if (toastTimer !== undefined) clearTimeout(toastTimer)
@@ -94,14 +82,6 @@ function showToast(message: string) {
     toast.value = ''
     toastTimer = undefined
   }, 2600)
-}
-
-function assetUrl(path: string) {
-  return browser.runtime.getURL(path)
-}
-
-function variantPreview(id: string) {
-  return assetUrl(`assets/characters/dafeiyu/${id}-front.png`)
 }
 
 async function persistSettings() {
@@ -118,33 +98,10 @@ function sanitizeName(value: string) {
 }
 
 async function saveName() {
-  const variant = settings.value.variant
-  const value = sanitizeName(settings.value.variantNames[variant] || '')
-  settings.value.variantNames[variant] = value
+  const value = sanitizeName(settings.value.name || '')
+  settings.value.name = value
   await persistSettings()
-  showToast(
-    value
-      ? '桌宠名字已保存'
-      : `已恢复默认名称「${DESKPET_VARIANT_DEFAULT_NAMES[variant]}」`,
-  )
-}
-
-async function saveVariantName(variant: DeskpetVariant, event: Event) {
-  const input = event.target as HTMLInputElement
-  const value = sanitizeName(input.value)
-  input.value = value
-  settings.value.variantNames[variant] = value
-  await persistSettings()
-  showToast(
-    value
-      ? `已保存为「${value}」`
-      : `已恢复默认名称「${DESKPET_VARIANT_DEFAULT_NAMES[variant]}」`,
-  )
-}
-
-function blurOnEnter(event: KeyboardEvent) {
-  const target = event.target as HTMLInputElement | null
-  target?.blur()
+  showToast(value ? '桌宠名字已保存' : `已恢复默认名称「${DEFAULT_DESKPET_NAME}」`)
 }
 
 async function toggleEnabled() {
@@ -158,14 +115,47 @@ async function toggleEnabled() {
   }
 }
 
-async function chooseVariant(variant: DeskpetVariant) {
-  if (variant === 'custom' && !customImage.value) {
-    triggerUpload()
-    return
+async function loadLive2dModels() {
+  try {
+    const url = browser.runtime.getURL('assets/live2d/models/models.json')
+    const response = await fetch(url)
+    if (!response.ok) throw new Error('模型清单加载失败')
+    const data = (await response.json()) as { models?: unknown }
+    const list: Live2dModelEntry[] = []
+    if (Array.isArray(data.models)) {
+      for (const item of data.models) {
+        if (!item || typeof item !== 'object') continue
+        const raw = item as Record<string, unknown>
+        if (typeof raw.id !== 'string' || !raw.id.trim()) continue
+        if (typeof raw.model !== 'string' || !raw.model.trim()) continue
+        list.push({
+          id: raw.id.trim(),
+          name:
+            typeof raw.name === 'string' && raw.name.trim()
+              ? raw.name.trim()
+              : raw.id.trim(),
+          model: raw.model.trim(),
+        })
+      }
+    }
+    live2dModels.value = list
+    live2dModelsError.value = list.length ? '' : '模型清单为空'
+    if (
+      list.length &&
+      !list.some((item) => item.id === settings.value.live2dModel)
+    ) {
+      settings.value.live2dModel = list[0].id
+      await persistSettings()
+    }
+  } catch (err) {
+    live2dModelsError.value =
+      err instanceof Error ? err.message : '模型清单加载失败'
   }
-  if (settings.value.variant === variant) return
-  settings.value.variant = variant
+}
+
+async function saveLive2dModel() {
   await persistSettings()
+  showToast('Live2D 模型已切换')
 }
 
 async function chooseSize(size: DeskpetSize) {
@@ -210,81 +200,6 @@ async function saveSites() {
   sitesText.value = settings.value.sites.join('\n')
   await persistSettings()
   showToast('显示范围已保存')
-}
-
-function triggerUpload() {
-  fileInput.value?.click()
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('读取图片失败'))
-    reader.onload = () => resolve(String(reader.result || ''))
-    reader.readAsDataURL(file)
-  })
-}
-
-function resizeImage(dataUrl: string, maxHeight: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onerror = () => reject(new Error('图片解析失败'))
-    img.onload = () => {
-      const scale = Math.min(1, maxHeight / img.height)
-      const width = Math.max(1, Math.round(img.width * scale))
-      const height = Math.max(1, Math.round(img.height * scale))
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
-      const ctx = canvas.getContext('2d')
-      if (!ctx) {
-        reject(new Error('无法创建画布'))
-        return
-      }
-      ctx.drawImage(img, 0, 0, width, height)
-      resolve(canvas.toDataURL('image/png'))
-    }
-    img.src = dataUrl
-  })
-}
-
-async function onCustomFileChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  if (!file.type.startsWith('image/')) {
-    showToast('请选择图片文件')
-    return
-  }
-  customBusy.value = true
-  try {
-    const raw = await readFileAsDataUrl(file)
-    const resized = await resizeImage(raw, 512)
-    await setDeskpetCustomImage(resized)
-    customImage.value = resized
-    settings.value.variant = 'custom'
-    await persistSettings()
-    showToast('自定义形象已保存')
-  } catch (err) {
-    showToast(err instanceof Error ? err.message : '图片处理失败')
-  } finally {
-    customBusy.value = false
-  }
-}
-
-async function clearCustomImage() {
-  try {
-    await setDeskpetCustomImage(null)
-    customImage.value = null
-    if (settings.value.variant === 'custom') {
-      settings.value.variant = 'chibi'
-      await persistSettings()
-    }
-    showToast('已移除自定义形象')
-  } catch (err) {
-    showToast(err instanceof Error ? err.message : '移除失败')
-  }
 }
 
 async function resetPosition() {
@@ -350,18 +265,16 @@ function resetAiForm() {
 onMounted(async () => {
   initTheme()
   try {
-    const [isEnabled, storedSettings, storedCustom, storedAi] =
-      await Promise.all([
-        getDeskpetEnabled(),
-        getDeskpetSettings(),
-        getDeskpetCustomImage(),
-        getDeskpetAiConfig(),
-      ])
+    const [isEnabled, storedSettings, storedAi] = await Promise.all([
+      getDeskpetEnabled(),
+      getDeskpetSettings(),
+      getDeskpetAiConfig(),
+    ])
     enabled.value = isEnabled
     settings.value = storedSettings
     sitesText.value = storedSettings.sites.join('\n')
-    customImage.value = storedCustom
     aiForm.value = storedAi
+    await loadLive2dModels()
   } catch (err) {
     console.error(err)
     showToast('读取设置失败')
@@ -387,7 +300,7 @@ onUnmounted(() => {
         <div class="min-w-0 flex-1">
           <h1 class="text-lg font-bold tracking-tight">Extory 桌宠设置</h1>
           <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-            网页悬浮桌宠 · 可自定义形象 · 支持 OpenAI 兼容接口 AI 对话
+            网页悬浮桌宠 · Live2D 模型渲染 · 支持 OpenAI 兼容接口 AI 对话
           </p>
         </div>
         <ThemeToggle />
@@ -432,109 +345,41 @@ onUnmounted(() => {
         >
           <h2 class="text-sm font-semibold">桌宠形象</h2>
           <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            选择内置形象，或上传自己的角色图片（透明背景 PNG / WebP 效果最佳，会自动压缩到最多 512px 高）。
+            使用 Live2D 模型渲染桌宠，模型由独立 iframe 页面通过 WebGL 绘制。
           </p>
 
-          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div
-              v-for="variant in DESKPET_VARIANTS"
-              :key="variant.id"
-              class="group flex flex-col items-center gap-2 rounded-xl border bg-white p-3 transition-colors dark:bg-gray-800"
-              :class="
-                settings.variant === variant.id
-                  ? 'border-gray-900 ring-2 ring-gray-900/10 dark:border-gray-100'
-                  : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-              "
+          <div class="mt-4 max-w-sm">
+            <label
+              class="mb-1.5 block text-xs font-medium"
+              for="deskpet-live2d-model"
             >
-              <button
-                type="button"
-                class="flex h-28 w-full cursor-pointer items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:focus-visible:ring-gray-100/70"
-                :aria-label="`选择${variant.name}形象`"
-                :aria-pressed="settings.variant === variant.id"
-                @click="chooseVariant(variant.id)"
-              >
-                <img
-                  :src="variantPreview(variant.id)"
-                  :alt="variant.name"
-                  class="h-28 w-auto object-contain transition-transform group-hover:scale-105"
-                />
-              </button>
-              <input
-                :value="settings.variantNames[variant.id]"
-                type="text"
-                maxlength="20"
-                :placeholder="variant.name"
-                :aria-label="`${variant.name}名称`"
-                class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-center text-xs font-medium outline-none transition-colors hover:border-gray-200 focus:border-gray-900 focus:bg-white dark:hover:border-gray-700 dark:focus:border-gray-300 dark:focus:bg-gray-900"
-                @change="saveVariantName(variant.id, $event)"
-                @keydown.enter.prevent="blurOnEnter"
-              />
-            </div>
-
-            <div
-              class="flex flex-col items-center gap-2 rounded-xl border bg-white p-3 dark:bg-gray-800"
-              :class="
-                settings.variant === 'custom'
-                  ? 'border-gray-900 ring-2 ring-gray-900/10 dark:border-gray-100'
-                  : 'border-gray-200 dark:border-gray-700'
-              "
+              Live2D 模型
+            </label>
+            <select
+              id="deskpet-live2d-model"
+              v-model="settings.live2dModel"
+              class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs outline-none focus:border-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:focus:border-gray-300"
+              @change="saveLive2dModel"
             >
-              <button
-                type="button"
-                class="flex h-28 w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:focus-visible:ring-gray-100/70"
-                :class="
-                  customImage
-                    ? ''
-                    : 'border border-dashed border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-600 dark:border-gray-600 dark:hover:border-gray-500 dark:hover:text-gray-300'
-                "
-                aria-label="选择自定义形象"
-                :aria-pressed="settings.variant === 'custom'"
-                @click="chooseVariant('custom')"
+              <option
+                v-for="model in live2dModels"
+                :key="model.id"
+                :value="model.id"
               >
-                <img
-                  v-if="customImage"
-                  :src="customPreview"
-                  alt="自定义形象"
-                  class="h-28 w-auto object-contain"
-                />
-                <span v-else class="text-2xl leading-none">＋</span>
-              </button>
-              <input
-                :value="settings.variantNames.custom"
-                type="text"
-                maxlength="20"
-                :placeholder="DESKPET_VARIANT_DEFAULT_NAMES.custom"
-                aria-label="自定义形象名称"
-                class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-center text-xs font-medium outline-none transition-colors hover:border-gray-200 focus:border-gray-900 focus:bg-white dark:hover:border-gray-700 dark:focus:border-gray-300 dark:focus:bg-gray-900"
-                @change="saveVariantName('custom', $event)"
-                @keydown.enter.prevent="blurOnEnter"
-              />
-              <div class="flex items-center gap-2 text-[11px]">
-                <button
-                  type="button"
-                  class="cursor-pointer text-blue-600 hover:underline disabled:opacity-50 dark:text-blue-400"
-                  :disabled="customBusy"
-                  @click="triggerUpload"
-                >
-                  {{ customBusy ? '处理中…' : customImage ? '更换' : '上传' }}
-                </button>
-                <button
-                  v-if="customImage"
-                  type="button"
-                  class="cursor-pointer text-gray-400 hover:text-red-500 hover:underline"
-                  @click="clearCustomImage"
-                >
-                  移除
-                </button>
-              </div>
-              <input
-                ref="fileInput"
-                type="file"
-                accept="image/png,image/webp,image/jpeg"
-                class="hidden"
-                @change="onCustomFileChange"
-              />
-            </div>
+                {{ model.name }}
+              </option>
+              <option
+                v-if="!live2dModels.length"
+                :value="settings.live2dModel"
+              >
+                {{ settings.live2dModel }}
+              </option>
+            </select>
+            <p class="mt-1 text-[11px] text-gray-400">
+              模型目录：扩展 assets/live2d/models/，在 models.json 中登记 .model3.json
+              即可新增模型；<span v-if="live2dModelsError" class="text-amber-600 dark:text-amber-400">{{ live2dModelsError }}</span>
+              <span v-else>由独立 iframe 页面通过 WebGL 渲染</span>
+            </p>
           </div>
 
           <div class="mt-4 max-w-sm">
@@ -546,15 +391,15 @@ onUnmounted(() => {
             </label>
             <input
               id="deskpet-name"
-              v-model="activeVariantName"
+              v-model="settings.name"
               type="text"
               maxlength="20"
-              :placeholder="`留空则使用默认名称（${DESKPET_VARIANT_DEFAULT_NAMES[settings.variant]}）`"
+              :placeholder="`留空则使用默认名称（${DEFAULT_DESKPET_NAME}）`"
               class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs outline-none focus:border-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:focus:border-gray-300"
               @change="saveName"
             />
             <p class="mt-1 text-[11px] text-gray-400">
-              当前选中形象的名字，也可直接修改上方每个形象卡片下的名称；留空恢复默认，最多 20 个字符
+              显示在对话面板中；留空恢复默认，最多 20 个字符
             </p>
           </div>
         </section>

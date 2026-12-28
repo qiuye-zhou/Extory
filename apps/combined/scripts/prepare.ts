@@ -45,6 +45,7 @@ async function assemble(): Promise<void> {
   await copyDir(`${EXTENSION_DIRS.fullshot}/dist/viewer`, `${ext}/dist/viewer`)
   await copyDir(`${EXTENSION_DIRS.codetool}/dist/panel`, `${ext}/dist/panel`)
   await copyDir(`${EXTENSION_DIRS.deskpet}/dist/options`, `${ext}/dist/options`)
+  await copyDir(`${EXTENSION_DIRS.deskpet}/dist/live2d`, `${ext}/dist/live2d`)
 
   // 2. 各功能的 content scripts（fullshot 的 index.js 与 deskpet 的 deskpet.js 合并到同一目录）
   await copyDir(
@@ -66,10 +67,10 @@ async function assemble(): Promise<void> {
     await copyDir(`${dir}/assets`, `${ext}/assets/${name}`)
   }
 
-  // 桌宠角色素材同时放到 assets/characters（独立版与聚合版内容脚本统一通过该路径加载）
+  // 桌宠 Live2D 运行时与模型目录放到 assets/live2d（独立版与聚合版 iframe 统一路径）
   await copyDir(
-    `${EXTENSION_DIRS.deskpet}/assets/characters`,
-    `${ext}/assets/characters`,
+    `${EXTENSION_DIRS.deskpet}/assets/live2d`,
+    `${ext}/assets/live2d`,
   )
 
   // 5. 聚合 background（src/background/*.js → dist/background/）

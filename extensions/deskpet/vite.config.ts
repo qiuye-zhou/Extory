@@ -65,6 +65,7 @@ export default defineConfig(({ command }) => ({
       input: {
         popup: r('src/popup/index.html'),
         options: r('src/options/index.html'),
+        live2d: r('src/live2d/index.html'),
       },
     },
   },

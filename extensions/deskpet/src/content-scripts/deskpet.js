@@ -21,20 +21,16 @@
   const ENABLED_KEY = 'deskpet:enabled'
   const SETTINGS_KEY = 'deskpet:settings'
   const POSITION_KEY = 'deskpet:position'
-  const CUSTOM_IMAGE_KEY = 'deskpet:custom-image'
 
   const HOST_ATTR = 'data-extory-deskpet-host'
   const CAPTURE_ATTR = 'data-extory-capture'
-  const SIZE_PX = { sm: 72, md: 96, lg: 128 }
-  const VARIANT_NAMES = {
-    chibi: '大飞鱼·Q版',
-    mature: '大飞鱼·成熟版',
-    custom: '自定义形象',
-  }
+  const LIVE2D_CHANNEL = 'extory-deskpet-live2d'
+  const LIVE2D_PAGE = 'dist/live2d/index.html'
+  const DEFAULT_NAME = 'Live2D 桌宠'
 
   const DEFAULT_SETTINGS = {
-    variantNames: { chibi: '', mature: '', custom: '' },
-    variant: 'chibi',
+    name: '',
+    live2dModel: 'hiyori',
     size: 'md',
     opacity: 1,
     allowDrag: true,
@@ -48,25 +44,24 @@
 
   const state = {
     enabled: false,
-    settings: {
-      ...DEFAULT_SETTINGS,
-      variantNames: { ...DEFAULT_SETTINGS.variantNames },
-    },
+    settings: { ...DEFAULT_SETTINGS },
     position: { ...DEFAULT_POSITION },
-    customImage: null,
     chatOpen: false,
     sending: false,
     messages: [],
+    live2dError: '',
   }
 
   let host = null
   let shadow = null
   let rootEl = null
   let petEl = null
-  let spriteEl = null
   let bubbleEl = null
   let panelEl = null
-  let avatarEl = null
+  let live2dFrame = null
+  let live2dReady = false
+  let live2dLoadTimer = null
+  let lastPointerSentAt = 0
   let nameEl = null
   let messagesEl = null
   let inputEl = null
@@ -98,12 +93,23 @@
     return out
   }
 
+  function normalizeName(source) {
+    if (typeof source.name === 'string' && source.name.trim()) {
+      return source.name.trim().slice(0, 20)
+    }
+    // 兼容旧版 variantNames.live2d
+    const legacy = source.variantNames
+    if (legacy && typeof legacy === 'object') {
+      const live2d = legacy.live2d
+      if (typeof live2d === 'string' && live2d.trim()) {
+        return live2d.trim().slice(0, 20)
+      }
+    }
+    return ''
+  }
+
   function normalizeSettings(raw) {
     const source = raw && typeof raw === 'object' ? raw : {}
-    const variant =
-      source.variant === 'mature' || source.variant === 'custom'
-        ? source.variant
-        : 'chibi'
     const size =
       source.size === 'sm' || source.size === 'lg' ? source.size : 'md'
     const siteMode =
@@ -114,26 +120,13 @@
     const opacity = Number.isFinite(opacityNum)
       ? Math.max(0.3, Math.min(1, opacityNum))
       : DEFAULT_SETTINGS.opacity
-    const namesSource =
-      source.variantNames && typeof source.variantNames === 'object'
-        ? source.variantNames
-        : null
-    const pickName = (key) =>
-      namesSource && typeof namesSource[key] === 'string'
-        ? namesSource[key].trim().slice(0, 20)
-        : ''
-    const variantNames = {
-      chibi: pickName('chibi'),
-      mature: pickName('mature'),
-      custom: pickName('custom'),
-    }
-    // 兼容旧版单一全局 name：迁移到当前选中形象
-    if (!namesSource && typeof source.name === 'string' && source.name.trim()) {
-      variantNames[variant] = source.name.trim().slice(0, 20)
-    }
+    const live2dModel =
+      typeof source.live2dModel === 'string' && source.live2dModel.trim()
+        ? source.live2dModel.trim().slice(0, 64)
+        : DEFAULT_SETTINGS.live2dModel
     return {
-      variantNames,
-      variant,
+      name: normalizeName(source),
+      live2dModel,
       size,
       opacity,
       allowDrag: source.allowDrag !== false,
@@ -220,21 +213,6 @@
     return settings.siteMode === 'allow' ? matched : !matched
   }
 
-  function getCharacterUrls(variant) {
-    if (variant === 'custom' && state.customImage) {
-      return { front: state.customImage, avatar: state.customImage }
-    }
-    const v = variant === 'mature' ? 'mature' : 'chibi'
-    return {
-      front: chrome.runtime.getURL(
-        `assets/characters/dafeiyu/${v}-front.png`,
-      ),
-      avatar: chrome.runtime.getURL(
-        `assets/characters/dafeiyu/${v}-avatar.png`,
-      ),
-    }
-  }
-
   function isFullscreen() {
     return Boolean(
       document.fullscreenElement || document.webkitFullscreenElement,
@@ -315,7 +293,6 @@
       touch-action: none;
       outline: none;
       -webkit-tap-highlight-color: transparent;
-      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.28));
       transition: transform 0.16s ease;
     }
     .dp-pet:focus-visible {
@@ -329,20 +306,26 @@
     .dp-pet:active {
       cursor: grabbing;
     }
-    .dp-sprite {
+    .dp-live2d-frame {
       display: block;
       height: 96px;
-      width: auto;
-      max-width: none;
+      width: 72px;
+      border: 0;
+      background: transparent;
       pointer-events: none;
       -webkit-user-drag: none;
       user-select: none;
     }
-    .dp-root[data-size='sm'] .dp-sprite {
-      height: 72px;
+    .dp-live2d-frame[hidden] {
+      display: none;
     }
-    .dp-root[data-size='lg'] .dp-sprite {
+    .dp-root[data-size='sm'] .dp-live2d-frame {
+      height: 72px;
+      width: 54px;
+    }
+    .dp-root[data-size='lg'] .dp-live2d-frame {
       height: 128px;
+      width: 96px;
     }
     @keyframes dp-bob {
       0%,
@@ -353,7 +336,7 @@
         transform: translateY(-4px);
       }
     }
-    .dp-root[data-idle='true'] .dp-sprite {
+    .dp-root[data-idle='true'] .dp-live2d-frame {
       animation: dp-bob 3.2s ease-in-out infinite;
     }
     .dp-bubble {
@@ -395,15 +378,6 @@
       padding: 10px 12px;
       border-bottom: 1px solid var(--dp-border);
       background: var(--dp-bg-soft);
-    }
-    .dp-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid var(--dp-border);
-      background: var(--dp-bg);
     }
     .dp-title {
       display: flex;
@@ -546,7 +520,7 @@
       text-decoration: underline;
     }
     @media (prefers-reduced-motion: reduce) {
-      .dp-root[data-idle='true'] .dp-sprite {
+      .dp-root[data-idle='true'] .dp-live2d-frame {
         animation: none;
       }
       .dp-pet,
@@ -610,18 +584,15 @@
     panelEl.setAttribute('aria-label', '与桌宠对话')
 
     const headerEl = createEl('header', 'dp-header')
-    avatarEl = createEl('img', 'dp-avatar')
-    avatarEl.alt = ''
-    avatarEl.draggable = false
     const titleEl = createEl('div', 'dp-title')
-    nameEl = createEl('strong', 'dp-name', '大飞鱼')
+    nameEl = createEl('strong', 'dp-name', DEFAULT_NAME)
     const subtitleEl = createEl('span', 'dp-subtitle', 'AI 桌宠')
     titleEl.append(nameEl, subtitleEl)
     closeBtnEl = createEl('button', 'dp-icon-btn', '×')
     closeBtnEl.type = 'button'
     closeBtnEl.setAttribute('aria-label', '关闭对话')
     closeBtnEl.title = '关闭对话'
-    headerEl.append(avatarEl, titleEl, closeBtnEl)
+    headerEl.append(titleEl, closeBtnEl)
 
     messagesEl = createEl('div', 'dp-messages')
     messagesEl.setAttribute('role', 'log')
@@ -649,15 +620,12 @@
     bubbleEl = createEl('div', 'dp-bubble')
     bubbleEl.hidden = true
 
-    // 桌宠本体
-    petEl = createEl('button', 'dp-pet')
-    petEl.type = 'button'
+    // 桌宠本体（用 div + role=button，便于内部承载透明 Live2D iframe）
+    petEl = createEl('div', 'dp-pet')
+    petEl.setAttribute('role', 'button')
+    petEl.tabIndex = 0
     petEl.setAttribute('aria-label', '打开桌宠对话')
     petEl.title = '点击聊天 · 拖动移动'
-    spriteEl = createEl('img', 'dp-sprite')
-    spriteEl.alt = '大飞鱼桌宠'
-    spriteEl.draggable = false
-    petEl.appendChild(spriteEl)
 
     rootEl.append(panelEl, bubbleEl, petEl)
     shadow.appendChild(rootEl)
@@ -672,6 +640,12 @@
     petEl.addEventListener('pointerup', onPetPointerUp)
     petEl.addEventListener('pointercancel', onPetPointerUp)
     petEl.addEventListener('click', onPetClick)
+    petEl.addEventListener('keydown', onPetKeyDown)
+    window.addEventListener('message', onLive2dMessage)
+    window.addEventListener('pointermove', onLive2dPointerMove, {
+      capture: true,
+      passive: true,
+    })
     closeBtnEl.addEventListener('click', closeChat)
     settingsBtnEl.addEventListener('click', openOptions)
     formEl.addEventListener('submit', onSubmitChat)
@@ -752,9 +726,136 @@
     }
   }
 
+  function onPetKeyDown(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    if (Date.now() < ignoreClickUntil) return
+    activatePet()
+  }
+
   function onPetClick() {
     if (Date.now() < ignoreClickUntil) return
+    activatePet()
+  }
+
+  function activatePet() {
+    triggerLive2dMotion()
     toggleChat()
+  }
+
+  // ---- Live2D iframe 桥接 ----
+
+  function getExtensionOrigin() {
+    try {
+      return new URL(chrome.runtime.getURL('')).origin
+    } catch {
+      return '*'
+    }
+  }
+
+  function postLive2d(message) {
+    if (!live2dFrame || !live2dFrame.contentWindow) return
+    try {
+      live2dFrame.contentWindow.postMessage(
+        { channel: LIVE2D_CHANNEL, ...message },
+        getExtensionOrigin(),
+      )
+    } catch {
+      // ignore
+    }
+  }
+
+  function clearLive2dLoadTimer() {
+    if (live2dLoadTimer) {
+      clearTimeout(live2dLoadTimer)
+      live2dLoadTimer = null
+    }
+  }
+
+  function startLive2dLoadTimer() {
+    clearLive2dLoadTimer()
+    live2dLoadTimer = setTimeout(() => {
+      live2dLoadTimer = null
+      if (live2dReady || state.live2dError) return
+      state.live2dError = '加载超时'
+      if (state.settings.allowBubble && state.enabled && matchSite(state.settings)) {
+        showBubble('Live2D 加载超时，请检查模型配置')
+      }
+    }, 12000)
+  }
+
+  function ensureLive2dFrame() {
+    if (live2dFrame) return live2dFrame
+    live2dFrame = createEl('iframe', 'dp-live2d-frame')
+    live2dFrame.title = 'Live2D 桌宠'
+    live2dFrame.tabIndex = -1
+    live2dFrame.setAttribute('aria-hidden', 'true')
+    live2dFrame.src = chrome.runtime.getURL(LIVE2D_PAGE)
+    petEl.appendChild(live2dFrame)
+    if (!live2dReady) startLive2dLoadTimer()
+    return live2dFrame
+  }
+
+  function onLive2dMessage(event) {
+    if (!live2dFrame || event.source !== live2dFrame.contentWindow) return
+    const data = event.data
+    if (!data || data.channel !== LIVE2D_CHANNEL) return
+    if (data.type === 'ready') {
+      live2dReady = true
+      clearLive2dLoadTimer()
+      if (state.live2dError) state.live2dError = ''
+      syncLive2dActive()
+      applyCharacter()
+    } else if (data.type === 'error') {
+      live2dReady = false
+      clearLive2dLoadTimer()
+      state.live2dError =
+        typeof data.message === 'string' && data.message
+          ? data.message
+          : '模型加载失败'
+      if (state.settings.allowBubble && state.enabled && matchSite(state.settings)) {
+        showBubble('Live2D 加载失败，请检查模型配置或重新选择模型')
+      }
+    }
+  }
+
+  function onLive2dPointerMove(event) {
+    if (!live2dFrame || live2dFrame.hidden || !live2dReady) return
+    if (state.live2dError) return
+    if (document.hidden) return
+    const now = performance.now()
+    if (now - lastPointerSentAt < 50) return
+    lastPointerSentAt = now
+    const rect = live2dFrame.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return
+    const x = Math.max(
+      -1,
+      Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1),
+    )
+    const y = Math.max(
+      -1,
+      Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1),
+    )
+    postLive2d({ type: 'pointer', x, y })
+  }
+
+  function syncLive2dActive() {
+    if (!live2dFrame || !live2dReady) return
+    const active =
+      state.enabled &&
+      !state.live2dError &&
+      !live2dFrame.hidden &&
+      !document.hidden &&
+      matchSite(state.settings) &&
+      !isFullscreen() &&
+      !isCapturing()
+    postLive2d({ type: 'active', active })
+  }
+
+  function triggerLive2dMotion(group) {
+    if (!live2dFrame || live2dFrame.hidden || !live2dReady) return
+    if (state.live2dError) return
+    postLive2d({ type: 'motion', group })
   }
 
   // ---- 对话面板 ----
@@ -786,13 +887,9 @@
   }
 
   function getDisplayName() {
-    const variant =
-      state.settings.variant === 'custom' && !state.customImage
-        ? 'chibi'
-        : state.settings.variant
-    const names = state.settings.variantNames
-    const customName = names && typeof names[variant] === 'string' ? names[variant].trim() : ''
-    return customName || VARIANT_NAMES[variant] || VARIANT_NAMES.chibi
+    const name =
+      typeof state.settings.name === 'string' ? state.settings.name.trim() : ''
+    return name || DEFAULT_NAME
   }
 
   function ensureGreeting() {
@@ -877,6 +974,7 @@
 
     if (response && response.ok && typeof response.reply === 'string') {
       state.messages.push({ role: 'assistant', content: response.reply })
+      triggerLive2dMotion()
     } else {
       const errorText = (response && response.error) || '对话失败，请稍后重试'
       state.messages.push({
@@ -940,23 +1038,17 @@
       hideBubble()
       closeChat()
     }
+    syncLive2dActive()
     return visible
   }
 
   function applyCharacter() {
-    if (!spriteEl || !avatarEl) return
-    const asset = state.settings.variant
-    const urls = getCharacterUrls(asset)
-    if (spriteEl.getAttribute('src') !== urls.front) {
-      spriteEl.src = urls.front
-    }
-    if (avatarEl.getAttribute('src') !== urls.avatar) {
-      avatarEl.src = urls.avatar
-    }
+    ensureLive2dFrame()
+    if (live2dFrame) live2dFrame.hidden = false
     const name = getDisplayName()
     if (nameEl) nameEl.textContent = name
-    petEl.setAttribute('aria-label', `与${name}对话`)
-    spriteEl.alt = `${name}桌宠`
+    if (petEl) petEl.setAttribute('aria-label', `与${name}对话`)
+    syncLive2dActive()
   }
 
   function showGreetingBubble() {
@@ -997,16 +1089,21 @@
       changed = true
     }
     if (SETTINGS_KEY in changes) {
+      const prevModel = state.settings.live2dModel
       state.settings = normalizeSettings(changes[SETTINGS_KEY].newValue)
+      if (state.settings.live2dModel !== prevModel) {
+        // 切换模型时重置 iframe 以重新加载
+        state.live2dError = ''
+        live2dReady = false
+        if (live2dFrame) {
+          live2dFrame.src = chrome.runtime.getURL(LIVE2D_PAGE)
+        }
+        startLive2dLoadTimer()
+      }
       changed = true
     }
     if (POSITION_KEY in changes) {
       state.position = normalizePosition(changes[POSITION_KEY].newValue)
-      changed = true
-    }
-    if (CUSTOM_IMAGE_KEY in changes) {
-      const value = changes[CUSTOM_IMAGE_KEY].newValue
-      state.customImage = typeof value === 'string' && value ? value : null
       changed = true
     }
     if (changed) {
@@ -1017,18 +1114,10 @@
 
   async function init() {
     createUi()
-    const stored = await storageGet([
-      ENABLED_KEY,
-      SETTINGS_KEY,
-      POSITION_KEY,
-      CUSTOM_IMAGE_KEY,
-    ])
+    const stored = await storageGet([ENABLED_KEY, SETTINGS_KEY, POSITION_KEY])
     state.enabled = stored[ENABLED_KEY] === true
     state.settings = normalizeSettings(stored[SETTINGS_KEY])
     state.position = normalizePosition(stored[POSITION_KEY])
-    const customImage = stored[CUSTOM_IMAGE_KEY]
-    state.customImage =
-      typeof customImage === 'string' && customImage ? customImage : null
 
     storageListener = onStorageChanged
     try {
@@ -1043,6 +1132,7 @@
 
     visibilityListener = () => {
       if (document.hidden) hideBubble()
+      syncLive2dActive()
     }
     document.addEventListener('visibilitychange', visibilityListener)
 
@@ -1083,10 +1173,15 @@
       clearTimeout(bubbleTimer)
       bubbleTimer = null
     }
+    clearLive2dLoadTimer()
+    window.removeEventListener('message', onLive2dMessage)
+    window.removeEventListener('pointermove', onLive2dPointerMove, true)
     if (host && host.parentNode) host.parentNode.removeChild(host)
     host = null
     shadow = null
     rootEl = null
+    live2dFrame = null
+    live2dReady = false
   }
 
   globalThis.__extoryDeskpetCleanup = cleanup

@@ -6,7 +6,7 @@ import { ctx } from './utils'
 
 await runPrepare(ctx, {
   // UI 视图列表（src/<view>/index.html）
-  views: ['popup', 'options'],
+  views: ['popup', 'options', 'live2d'],
   // 桌宠需要复制 content scripts（deskpet.js）
   contentScripts: true,
   getManifest,

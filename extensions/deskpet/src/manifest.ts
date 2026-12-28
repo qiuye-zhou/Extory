@@ -45,14 +45,14 @@ export async function getManifest() {
     ],
     content_security_policy: {
       extension_pages: isDev
-        ? // 开发模式下，允许加载本地开发服务器脚本以方便调试
-          `script-src 'self' http://localhost:${port}; object-src 'self'`
-        : "script-src 'self'; object-src 'self'",
+        ? // 开发模式下，允许加载本地开发服务器脚本以方便调试；Live2D Cubism Core 需要 WebAssembly
+          `script-src 'self' 'wasm-unsafe-eval' http://localhost:${port}; object-src 'self'`
+        : "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
     },
     web_accessible_resources: [
       {
-        // 内容脚本在网页中渲染角色图片需要暴露角色素材
-        resources: ['assets/characters/*'],
+        // 内容脚本以透明 iframe 嵌入 Live2D 渲染页
+        resources: ['dist/live2d/*'],
         matches: ['<all_urls>'],
       },
     ],

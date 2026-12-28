@@ -6,7 +6,6 @@
  * - deskpet:settings      外观 / 行为 / 站点范围设置
  * - deskpet:position      桌宠位置（距视口右下角像素）
  * - deskpet:ai            OpenAI 兼容的对话接口配置
- * - deskpet:custom-image  自定义形象图片（data URL）
  *
  * background 与 content script 为原生未打包脚本，无法引用本模块，
  * 需使用相同字面量键名与结构。
@@ -20,24 +19,18 @@ export const DESKPET_ENABLED_KEY = 'deskpet:enabled'
 export const DESKPET_SETTINGS_KEY = 'deskpet:settings'
 export const DESKPET_POSITION_KEY = 'deskpet:position'
 export const DESKPET_AI_KEY = 'deskpet:ai'
-export const DESKPET_CUSTOM_IMAGE_KEY = 'deskpet:custom-image'
 
-export type DeskpetVariant = 'chibi' | 'mature' | 'custom'
 export type DeskpetSize = 'sm' | 'md' | 'lg'
 export type DeskpetSiteMode = 'all' | 'allow' | 'block'
-export type DeskpetVariantNames = Record<DeskpetVariant, string>
 
-/** 各形象未自定义时的默认名称 */
-export const DESKPET_VARIANT_DEFAULT_NAMES: DeskpetVariantNames = {
-  chibi: '大飞鱼·Q版',
-  mature: '大飞鱼·成熟版',
-  custom: '自定义形象',
-}
+export const DEFAULT_DESKPET_NAME = 'Live2D 桌宠'
+export const DEFAULT_DESKPET_LIVE2D_MODEL = 'hiyori'
 
 export interface DeskpetSettings {
-  /** 每个形象各自的自定义名称，留空时使用 DESKPET_VARIANT_DEFAULT_NAMES 中的默认名称 */
-  variantNames: DeskpetVariantNames
-  variant: DeskpetVariant
+  /** 自定义桌宠名称，留空时使用 DEFAULT_DESKPET_NAME */
+  name: string
+  /** Live2D 模型 ID（对应 assets/live2d/models/models.json 中的条目） */
+  live2dModel: string
   size: DeskpetSize
   opacity: number
   allowDrag: boolean
@@ -60,29 +53,9 @@ export interface DeskpetAiConfig {
   systemPrompt: string
 }
 
-export interface DeskpetVariantOption {
-  id: Exclude<DeskpetVariant, 'custom'>
-  name: string
-  character: string
-}
-
-/** 内置角色形态注册表（与 public/characters/<character>/ 下的素材对应） */
-export const DESKPET_VARIANTS: DeskpetVariantOption[] = [
-  {
-    id: 'chibi',
-    name: DESKPET_VARIANT_DEFAULT_NAMES.chibi,
-    character: 'dafeiyu',
-  },
-  {
-    id: 'mature',
-    name: DESKPET_VARIANT_DEFAULT_NAMES.mature,
-    character: 'dafeiyu',
-  },
-]
-
 export const DEFAULT_DESKPET_SETTINGS: DeskpetSettings = {
-  variantNames: { chibi: '', mature: '', custom: '' },
-  variant: 'chibi',
+  name: '',
+  live2dModel: DEFAULT_DESKPET_LIVE2D_MODEL,
   size: 'md',
   opacity: 1,
   allowDrag: true,
@@ -129,27 +102,26 @@ function normalizeSites(raw: unknown): string[] {
   return out
 }
 
-function normalizeVariantNames(raw: unknown): DeskpetVariantNames {
+function normalizeName(raw: unknown): string {
   const source =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
-  const pick = (key: DeskpetVariant) =>
-    typeof source[key] === 'string'
-      ? (source[key] as string).trim().slice(0, 20)
-      : ''
-  return {
-    chibi: pick('chibi'),
-    mature: pick('mature'),
-    custom: pick('custom'),
+  if (typeof source.name === 'string' && source.name.trim()) {
+    return source.name.trim().slice(0, 20)
   }
+  // 兼容旧版 variantNames.live2d
+  const legacy = source.variantNames
+  if (legacy && typeof legacy === 'object') {
+    const live2d = (legacy as Record<string, unknown>).live2d
+    if (typeof live2d === 'string' && live2d.trim()) {
+      return live2d.trim().slice(0, 20)
+    }
+  }
+  return ''
 }
 
 export function normalizeDeskpetSettings(raw: unknown): DeskpetSettings {
   const source =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
-  const variant: DeskpetVariant =
-    source.variant === 'mature' || source.variant === 'custom'
-      ? source.variant
-      : 'chibi'
   const size: DeskpetSize =
     source.size === 'sm' || source.size === 'lg' ? source.size : 'md'
   const siteMode: DeskpetSiteMode =
@@ -160,21 +132,14 @@ export function normalizeDeskpetSettings(raw: unknown): DeskpetSettings {
   const opacity = Number.isFinite(opacityRaw)
     ? Math.max(0.3, Math.min(1, opacityRaw))
     : DEFAULT_DESKPET_SETTINGS.opacity
-  const hasVariantNames =
-    !!source.variantNames && typeof source.variantNames === 'object'
-  const variantNames = normalizeVariantNames(source.variantNames)
-  // 兼容旧版单一全局 name：迁移到当前选中形象
-  if (
-    !hasVariantNames &&
-    typeof source.name === 'string' &&
-    source.name.trim()
-  ) {
-    variantNames[variant] = source.name.trim().slice(0, 20)
-  }
+  const live2dModel =
+    typeof source.live2dModel === 'string' && source.live2dModel.trim()
+      ? source.live2dModel.trim().slice(0, 64)
+      : DEFAULT_DESKPET_LIVE2D_MODEL
 
   return {
-    variantNames,
-    variant,
+    name: normalizeName(source),
+    live2dModel,
     size,
     opacity,
     allowDrag: source.allowDrag !== false,
@@ -186,15 +151,11 @@ export function normalizeDeskpetSettings(raw: unknown): DeskpetSettings {
   }
 }
 
-/** 取某个形象最终显示的名称（自定义优先，留空回退默认名称） */
-export function resolveDeskpetVariantName(
-  variant: DeskpetVariant,
-  variantNames?: Partial<DeskpetVariantNames>,
-): string {
-  const custom = variantNames?.[variant]
-  return typeof custom === 'string' && custom.trim()
-    ? custom.trim().slice(0, 20)
-    : DESKPET_VARIANT_DEFAULT_NAMES[variant]
+/** 取桌宠最终显示的名称（自定义优先，留空回退默认名称） */
+export function resolveDeskpetName(name?: string): string {
+  return typeof name === 'string' && name.trim()
+    ? name.trim().slice(0, 20)
+    : DEFAULT_DESKPET_NAME
 }
 
 export function normalizeDeskpetPosition(raw: unknown): DeskpetPosition {
@@ -276,20 +237,4 @@ export async function setDeskpetAiConfig(
   await browser.storage.local.set({
     [DESKPET_AI_KEY]: normalizeDeskpetAiConfig(config),
   })
-}
-
-export async function getDeskpetCustomImage(): Promise<string | null> {
-  const stored = await browser.storage.local.get(DESKPET_CUSTOM_IMAGE_KEY)
-  const value = stored[DESKPET_CUSTOM_IMAGE_KEY]
-  return typeof value === 'string' && value ? value : null
-}
-
-export async function setDeskpetCustomImage(
-  dataUrl: string | null,
-): Promise<void> {
-  if (dataUrl) {
-    await browser.storage.local.set({ [DESKPET_CUSTOM_IMAGE_KEY]: dataUrl })
-  } else {
-    await browser.storage.local.remove(DESKPET_CUSTOM_IMAGE_KEY)
-  }
 }

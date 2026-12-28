@@ -36,9 +36,9 @@ export async function getManifest(): Promise<Manifest.WebExtensionManifest> {
     },
     content_security_policy: {
       extension_pages: isDev
-        ? // 开发模式下，允许加载本地开发服务器脚本以方便调试
-          `script-src 'self' http://localhost:${port}; object-src 'self'`
-        : "script-src 'self'; object-src 'self'",
+        ? // 开发模式下，允许加载本地开发服务器脚本以方便调试；Live2D Cubism Core 需要 WebAssembly
+          `script-src 'self' 'wasm-unsafe-eval' http://localhost:${port}; object-src 'self'`
+        : "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
     },
     web_accessible_resources: [
       {
@@ -72,7 +72,7 @@ export async function getManifest(): Promise<Manifest.WebExtensionManifest> {
     permissions: ['contextMenus'],
   }
 
-  // deskpet：网页桌宠 content script 与角色素材
+  // deskpet：网页桌宠 content script 与 Live2D 素材
   const deskpet: ManifestFragment = {
     permissions: ['storage', 'scripting'],
     content_scripts: [
@@ -84,8 +84,8 @@ export async function getManifest(): Promise<Manifest.WebExtensionManifest> {
     ],
     web_accessible_resources: [
       {
-        // 内容脚本在网页中渲染角色立绘需要暴露角色素材
-        resources: ['assets/characters/*'],
+        // 内容脚本以透明 iframe 嵌入 Live2D 渲染页
+        resources: ['dist/live2d/*'],
         matches: ['<all_urls>'],
       },
     ],

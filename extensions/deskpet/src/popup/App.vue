@@ -3,20 +3,22 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import webExtensionPolyfill from 'webextension-polyfill'
 import {
   DESKPET_SIZE_PX,
-  DESKPET_VARIANTS,
   DEFAULT_DESKPET_SETTINGS,
   getDeskpetEnabled,
   getDeskpetSettings,
-  resolveDeskpetVariantName,
   setDeskpetEnabled,
   setDeskpetSettings,
   type DeskpetSize,
-  type DeskpetVariant,
-  type DeskpetVariantOption,
 } from '@extory/shared'
 import { useTheme } from '@extory/shared/theme'
 import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
 import logoMark from '@/assets/logo-mark.png'
+
+interface Live2dModelEntry {
+  id: string
+  name: string
+  model: string
+}
 
 const browser = webExtensionPolyfill
 const { initTheme, disposeTheme } = useTheme()
@@ -24,10 +26,8 @@ const { initTheme, disposeTheme } = useTheme()
 const enabled = ref(false)
 const saving = ref(false)
 const tip = ref('')
-const settings = ref({
-  ...DEFAULT_DESKPET_SETTINGS,
-  variantNames: { ...DEFAULT_DESKPET_SETTINGS.variantNames },
-})
+const settings = ref({ ...DEFAULT_DESKPET_SETTINGS })
+const live2dModels = ref<Live2dModelEntry[]>([])
 
 let tipTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -38,19 +38,6 @@ function showTip(message: string) {
     tip.value = ''
     tipTimer = undefined
   }, 2500)
-}
-
-function variantPreview(id: string) {
-  return browser.runtime.getURL(`assets/characters/dafeiyu/${id}-front.png`)
-}
-
-function variantLabel(variant: DeskpetVariantOption) {
-  const custom = settings.value.variantNames[variant.id]
-  if (typeof custom === 'string' && custom.trim()) return custom.trim()
-  return resolveDeskpetVariantName(variant.id, settings.value.variantNames).replace(
-    '大飞鱼·',
-    '',
-  )
 }
 
 async function toggleEnabled() {
@@ -67,12 +54,10 @@ async function toggleEnabled() {
   }
 }
 
-async function chooseVariant(variant: DeskpetVariant) {
-  if (settings.value.variant === variant) return
+async function chooseModel() {
   try {
-    const next = { ...settings.value, variant }
-    settings.value = next
-    await setDeskpetSettings(next)
+    await setDeskpetSettings({ ...settings.value })
+    showTip('Live2D 模型已切换')
   } catch (err) {
     showTip(err instanceof Error ? err.message : '保存失败')
   }
@@ -105,6 +90,35 @@ async function openOptions() {
   }
 }
 
+async function loadLive2dModels() {
+  try {
+    const url = browser.runtime.getURL('assets/live2d/models/models.json')
+    const response = await fetch(url)
+    if (!response.ok) return
+    const data = (await response.json()) as { models?: unknown }
+    const list: Live2dModelEntry[] = []
+    if (Array.isArray(data.models)) {
+      for (const item of data.models) {
+        if (!item || typeof item !== 'object') continue
+        const raw = item as Record<string, unknown>
+        if (typeof raw.id !== 'string' || !raw.id.trim()) continue
+        if (typeof raw.model !== 'string' || !raw.model.trim()) continue
+        list.push({
+          id: raw.id.trim(),
+          name:
+            typeof raw.name === 'string' && raw.name.trim()
+              ? raw.name.trim()
+              : raw.id.trim(),
+          model: raw.model.trim(),
+        })
+      }
+    }
+    live2dModels.value = list
+  } catch {
+    // ignore
+  }
+}
+
 const SIZES: { id: DeskpetSize; label: string }[] = [
   { id: 'sm', label: '小' },
   { id: 'md', label: '中' },
@@ -120,6 +134,7 @@ onMounted(async () => {
     ])
     enabled.value = isEnabled
     settings.value = storedSettings
+    await loadLive2dModels()
   } catch (err) {
     console.error(err)
   }
@@ -145,7 +160,7 @@ onUnmounted(() => {
             Extory 桌宠
           </h1>
           <p class="truncate text-[11px] text-gray-500 dark:text-gray-400">
-            网页悬浮形象 · 支持 AI 对话
+            Live2D 桌宠 · 支持 AI 对话
           </p>
         </div>
         <ThemeToggle />
@@ -178,55 +193,37 @@ onUnmounted(() => {
           @click="toggleEnabled"
         >
           <span
-            class="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all dark:bg-gray-900"
+            class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all dark:bg-gray-900"
             :class="enabled ? 'left-[18px]' : 'left-0.5'"
           />
         </button>
       </div>
 
-      <!-- 形象选择 -->
+      <!-- Live2D 模型 -->
       <div>
-        <p class="mb-2 text-[11px] font-medium text-gray-500 dark:text-gray-400">
-          桌宠形象
-        </p>
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            v-for="variant in DESKPET_VARIANTS"
-            :key="variant.id"
-            type="button"
-            class="flex cursor-pointer flex-col items-center gap-1 rounded-lg border bg-white px-1.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:bg-gray-800 dark:focus-visible:ring-gray-100/70"
-            :class="
-              settings.variant === variant.id
-                ? 'border-gray-900 ring-1 ring-gray-900/10 dark:border-gray-100'
-                : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-            "
-            @click="chooseVariant(variant.id)"
+        <label
+          class="mb-1.5 block text-[11px] font-medium text-gray-500 dark:text-gray-400"
+          for="popup-live2d-model"
+        >
+          Live2D 模型
+        </label>
+        <select
+          id="popup-live2d-model"
+          v-model="settings.live2dModel"
+          class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 outline-none focus:border-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:focus:border-gray-300"
+          @change="chooseModel"
+        >
+          <option
+            v-for="model in live2dModels"
+            :key="model.id"
+            :value="model.id"
           >
-            <img
-              :src="variantPreview(variant.id)"
-              :alt="variant.name"
-              class="h-14 w-auto object-contain"
-            />
-            <span
-              class="line-clamp-1 text-[10px] text-gray-600 dark:text-gray-300"
-            >
-              {{ variantLabel(variant) }}
-            </span>
-          </button>
-          <button
-            type="button"
-            class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed bg-white px-1.5 py-2 text-gray-400 transition-colors hover:border-gray-400 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:bg-gray-800 dark:hover:border-gray-500 dark:hover:text-gray-300 dark:focus-visible:ring-gray-100/70"
-            :class="
-              settings.variant === 'custom'
-                ? 'border-gray-900 text-gray-600 dark:border-gray-100 dark:text-gray-300'
-                : 'border-gray-300 dark:border-gray-600'
-            "
-            @click="openOptions"
-          >
-            <span class="text-lg leading-none">＋</span>
-            <span class="text-[10px]">自定义</span>
-          </button>
-        </div>
+            {{ model.name }}
+          </option>
+          <option v-if="!live2dModels.length" :value="settings.live2dModel">
+            {{ settings.live2dModel }}
+          </option>
+        </select>
       </div>
 
       <!-- 尺寸 -->
@@ -260,7 +257,7 @@ onUnmounted(() => {
         class="w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-gray-600 dark:hover:bg-gray-700 dark:focus-visible:ring-gray-100/70"
         @click="openOptions"
       >
-        打开完整设置（范围 / AI 对话 / 自定义形象）
+        打开完整设置（范围 / AI 对话 / 桌宠名字）
       </button>
 
       <p
