@@ -44,6 +44,9 @@ importers:
       '@extory/codetool':
         specifier: workspace:*
         version: link:../../extensions/codetool
+      '@extory/deskpet':
+        specifier: workspace:*
+        version: link:../../extensions/deskpet
       '@extory/fullshot':
         specifier: workspace:*
         version: link:../../extensions/fullshot
@@ -133,6 +136,67 @@ importers:
       '@types/crypto-js':
         specifier: ^4.2.2
         version: 4.2.2
+      '@types/fs-extra':
+        specifier: ^11.0.4
+        version: 11.0.4
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      '@types/webextension-polyfill':
+        specifier: ^0.12.6
+        version: 0.12.6
+      '@vitejs/plugin-vue':
+        specifier: ^6.1.1
+        version: 6.1.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+      '@vue/tsconfig':
+        specifier: ^0.9.1
+        version: 0.9.1(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
+      cross-env:
+        specifier: ^10.1.0
+        version: 10.1.0
+      esno:
+        specifier: ^4.8.0
+        version: 4.8.0
+      fs-extra:
+        specifier: ^11.4.1
+        version: 11.4.1
+      npm-run-all:
+        specifier: ^4.1.5
+        version: 4.1.5
+      prettier:
+        specifier: 3.10.2
+        version: 3.10.2
+      rimraf:
+        specifier: ^6.1.5
+        version: 6.1.5
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      unplugin-auto-import:
+        specifier: ^21.1.0
+        version: 21.1.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+
+  extensions/deskpet:
+    dependencies:
+      '@extory/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      vue:
+        specifier: ^3.5.47
+        version: 3.5.47(typescript@6.0.3)
+      webextension-polyfill:
+        specifier: ^0.12.0
+        version: 0.12.0
+    devDependencies:
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@types/fs-extra':
         specifier: ^11.0.4
         version: 11.0.4
@@ -2500,6 +2564,11 @@ packages:
       typescript:
         optional: true
 
+  tsx@4.23.15:
+    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   tsx@4.23.16:
     resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
     engines: {node: '>=18.0.0'}
@@ -3901,7 +3970,7 @@ snapshots:
 
   esno@4.8.0:
     dependencies:
-      tsx: 4.23.16
+      tsx: 4.23.15
 
   espree@11.2.0:
     dependencies:
@@ -4911,11 +4980,18 @@ snapshots:
       - tsx
       - yaml
 
+  tsx@4.23.15:
+    dependencies:
+      esbuild: 0.28.2
+    optionalDependencies:
+      fsevents: 2.3.3
+
   tsx@4.23.16:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+    optional: true
 
   type-check@0.4.0:
     dependencies:

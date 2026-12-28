@@ -1,0 +1,26 @@
+{
+  "id": "dafeiyu",
+  "name": "大飞鱼",
+  "variants": [
+    {
+      "id": "chibi",
+      "name": "Q版",
+      "avatar": "chibi-avatar.png",
+      "sprites": {
+        "front": "chibi-front.png",
+        "side": "chibi-side.png",
+        "back": "chibi-back.png"
+      }
+    },
+    {
+      "id": "mature",
+      "name": "成熟版",
+      "avatar": "mature-avatar.png",
+      "sprites": {
+        "front": "mature-front.png",
+        "side": "mature-side.png",
+        "back": "mature-back.png"
+      }
+    }
+  ]
+}

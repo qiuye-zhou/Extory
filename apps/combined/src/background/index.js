@@ -8,6 +8,7 @@
 //   再由各功能导出的 installMenus 依次重建
 
 import { installMenus as installCodetoolMenus } from './codetool.js'
+import './deskpet.js'
 import { installMenus as installFullshotMenus } from './fullshot.js'
 import './qiuyetab.js'
 

@@ -16,6 +16,7 @@ const EXTENSION_DIRS = {
   qiuyetab: ctx.r('../../extensions/qiuyetab/extension'),
   fullshot: ctx.r('../../extensions/fullshot/extension'),
   codetool: ctx.r('../../extensions/codetool/extension'),
+  deskpet: ctx.r('../../extensions/deskpet/extension'),
 } as const
 
 /** 复制目录下的所有文件到目标目录（平铺，不保留子结构） */
@@ -43,10 +44,15 @@ async function assemble(): Promise<void> {
   await copyDir(`${EXTENSION_DIRS.qiuyetab}/dist/newtab`, `${ext}/dist/newtab`)
   await copyDir(`${EXTENSION_DIRS.fullshot}/dist/viewer`, `${ext}/dist/viewer`)
   await copyDir(`${EXTENSION_DIRS.codetool}/dist/panel`, `${ext}/dist/panel`)
+  await copyDir(`${EXTENSION_DIRS.deskpet}/dist/options`, `${ext}/dist/options`)
 
-  // 2. fullshot 的 content scripts（fullshot background 通过固定路径注入）
+  // 2. 各功能的 content scripts（fullshot 的 index.js 与 deskpet 的 deskpet.js 合并到同一目录）
   await copyDir(
     `${EXTENSION_DIRS.fullshot}/dist/content-scripts`,
+    `${ext}/dist/content-scripts`,
+  )
+  await copyDir(
+    `${EXTENSION_DIRS.deskpet}/dist/content-scripts`,
     `${ext}/dist/content-scripts`,
   )
 
@@ -59,6 +65,12 @@ async function assemble(): Promise<void> {
   for (const [name, dir] of Object.entries(EXTENSION_DIRS)) {
     await copyDir(`${dir}/assets`, `${ext}/assets/${name}`)
   }
+
+  // 桌宠角色素材同时放到 assets/characters（独立版与聚合版内容脚本统一通过该路径加载）
+  await copyDir(
+    `${EXTENSION_DIRS.deskpet}/assets/characters`,
+    `${ext}/assets/characters`,
+  )
 
   // 5. 聚合 background（src/background/*.js → dist/background/）
   await fs.ensureDir(`${ext}/dist/background`)

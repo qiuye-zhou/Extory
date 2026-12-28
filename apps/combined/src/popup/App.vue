@@ -5,9 +5,11 @@ import {
   DEFAULT_HISTORY_LIMIT,
   MAX_HISTORY_LIMIT,
   formatHistoryTime,
+  getDeskpetEnabled,
   getNewtabEnabled,
   loadHistoryState,
   saveHistoryLimit,
+  setDeskpetEnabled,
   setNewtabEnabled,
   type FullshotHistoryEntry,
 } from '@extory/shared'
@@ -32,6 +34,8 @@ const historyOpen = ref(false)
 const historyLimit = ref(DEFAULT_HISTORY_LIMIT)
 const newtabEnabled = ref(true)
 const newtabSaving = ref(false)
+const deskpetEnabled = ref(false)
+const deskpetSaving = ref(false)
 
 let tipTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -174,10 +178,48 @@ const toggleNewtab = async () => {
   }
 }
 
+// 读取桌宠开关
+const loadDeskpetSetting = async () => {
+  try {
+    deskpetEnabled.value = await getDeskpetEnabled()
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+// 保存桌宠开关
+const toggleDeskpet = async () => {
+  if (deskpetSaving.value) return
+  deskpetSaving.value = true
+  const next = !deskpetEnabled.value
+  try {
+    await setDeskpetEnabled(next)
+    deskpetEnabled.value = next
+  } catch (err) {
+    console.error(err)
+    showTip('保存桌宠设置失败')
+  } finally {
+    deskpetSaving.value = false
+  }
+}
+
+// 打开桌宠设置页
+const openDeskpetSettings = async () => {
+  try {
+    await browser.tabs.create({
+      url: browser.runtime.getURL('dist/options/index.html'),
+    })
+    window.close()
+  } catch (err) {
+    showTip(err instanceof Error ? err.message : String(err))
+  }
+}
+
 onMounted(() => {
   initTheme()
   void loadHistory()
   void loadNewtabSetting()
+  void loadDeskpetSetting()
 })
 
 onUnmounted(() => {
@@ -229,7 +271,7 @@ const tools = [
             </span>
           </div>
           <p class="truncate text-[11px] text-gray-500 dark:text-gray-400">
-            整页截图 · 编码工具 · 极简新标签页
+            整页截图 · 编码工具 · 新标签页 · 桌宠
           </p>
         </div>
         <TimeClock />
@@ -423,6 +465,63 @@ const tools = [
             :class="newtabEnabled ? 'left-[18px]' : 'left-0.5'"
           />
         </button>
+      </div>
+
+      <div
+        class="mt-2 flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
+      >
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-gray-600 dark:text-gray-200">
+            桌面宠物
+          </p>
+          <p class="mt-0.5 text-[10px] text-gray-400">
+            网页悬浮形象 · 支持 AI 对话
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            title="桌宠设置"
+            aria-label="打开桌宠设置"
+            class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:hover:bg-gray-700 dark:hover:text-gray-200 dark:focus-visible:ring-gray-100/70"
+            @click="openDeskpetSettings"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="deskpetEnabled"
+            aria-label="启用桌面宠物"
+            :disabled="deskpetSaving"
+            class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-gray-100/70"
+            :class="
+              deskpetEnabled
+                ? 'bg-gray-900 dark:bg-gray-100'
+                : 'bg-gray-300 dark:bg-gray-700'
+            "
+            @click="toggleDeskpet"
+          >
+            <span
+              class="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all dark:bg-gray-900"
+              :class="deskpetEnabled ? 'left-[18px]' : 'left-0.5'"
+            />
+          </button>
+        </div>
       </div>
 
       <p

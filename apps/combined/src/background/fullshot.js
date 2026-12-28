@@ -199,6 +199,13 @@ async function handleMessage(message, sender) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (
+    !message ||
+    typeof message.type !== 'string' ||
+    !message.type.startsWith('fullshot:')
+  ) {
+    return false
+  }
   handleMessage(message, sender)
     .then(sendResponse)
     .catch((err) =>

@@ -72,5 +72,24 @@ export async function getManifest(): Promise<Manifest.WebExtensionManifest> {
     permissions: ['contextMenus'],
   }
 
-  return mergeManifests(base, qiuyetab, fullshot, codetool)
+  // deskpet：网页桌宠 content script 与角色素材
+  const deskpet: ManifestFragment = {
+    permissions: ['storage', 'scripting'],
+    content_scripts: [
+      {
+        matches: ['<all_urls>'],
+        js: ['./dist/content-scripts/deskpet.js'],
+        run_at: 'document_idle',
+      },
+    ],
+    web_accessible_resources: [
+      {
+        // 内容脚本在网页中渲染角色立绘需要暴露角色素材
+        resources: ['assets/characters/*'],
+        matches: ['<all_urls>'],
+      },
+    ],
+  }
+
+  return mergeManifests(base, qiuyetab, fullshot, codetool, deskpet)
 }

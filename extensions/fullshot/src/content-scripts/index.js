@@ -432,6 +432,7 @@ async function runCapture() {
   const cleanup = async () => {
     try {
       window.removeEventListener('keydown', onKeyDown, true)
+      document.documentElement.removeAttribute('data-extory-capture')
       if (fixedHidden) restoreFixedElements(fixedElements)
       if (savedScrollBehavior) {
         htmlStyle.setProperty(
@@ -451,6 +452,8 @@ async function runCapture() {
   }
 
   try {
+    // 通知页面内其他扩展悬浮层（如桌宠）在截图期间隐藏
+    document.documentElement.setAttribute('data-extory-capture', '1')
     htmlStyle.setProperty('scroll-behavior', 'auto', 'important')
     window.scrollTo(0, 0)
     await nextFrame(2)

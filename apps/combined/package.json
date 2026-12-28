@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "cross-env NODE_ENV=production run-s build:deps build:web build:prepare",
-    "build:deps": "pnpm --filter @extory/qiuyetab --filter @extory/fullshot --filter @extory/codetool run build",
+    "build:deps": "pnpm --filter @extory/qiuyetab --filter @extory/fullshot --filter @extory/codetool --filter @extory/deskpet run build",
     "build:web": "vite build",
     "build:prepare": "esno scripts/prepare.ts",
     "clear": "rimraf --glob extension/dist extension/manifest.json extension.*",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@extory/codetool": "workspace:*",
+    "@extory/deskpet": "workspace:*",
     "@extory/fullshot": "workspace:*",
     "@extory/qiuyetab": "workspace:*",
     "@extory/shared": "workspace:*",

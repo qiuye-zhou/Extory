@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import '@extory/shared/styles.css';
+@source '../../../../packages/shared/src/ui';
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #111827;
+}
+
+body {
+  font-family:
+    'Inter',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+}
+
+textarea {
+  resize: vertical;
+}
