@@ -20,7 +20,7 @@ export const DESKPET_SETTINGS_KEY = 'deskpet:settings'
 export const DESKPET_POSITION_KEY = 'deskpet:position'
 export const DESKPET_AI_KEY = 'deskpet:ai'
 
-export type DeskpetSize = 'sm' | 'md' | 'lg'
+export type DeskpetSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 export type DeskpetSiteMode = 'all' | 'allow' | 'block'
 
 export const DEFAULT_DESKPET_NAME = 'Live2D 桌宠'
@@ -83,9 +83,11 @@ export const DEFAULT_DESKPET_AI_CONFIG: DeskpetAiConfig = {
 
 /** 各尺寸档位对应的桌宠显示高度（px） */
 export const DESKPET_SIZE_PX: Record<DeskpetSize, number> = {
-  sm: 72,
-  md: 96,
-  lg: 128,
+  sm: 96,
+  md: 144,
+  lg: 208,
+  xl: 288,
+  xxl: 384,
 }
 
 function normalizeSites(raw: unknown): string[] {
@@ -123,7 +125,12 @@ export function normalizeDeskpetSettings(raw: unknown): DeskpetSettings {
   const source =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const size: DeskpetSize =
-    source.size === 'sm' || source.size === 'lg' ? source.size : 'md'
+    source.size === 'sm' ||
+    source.size === 'lg' ||
+    source.size === 'xl' ||
+    source.size === 'xxl'
+      ? source.size
+      : 'md'
   const siteMode: DeskpetSiteMode =
     source.siteMode === 'allow' || source.siteMode === 'block'
       ? source.siteMode

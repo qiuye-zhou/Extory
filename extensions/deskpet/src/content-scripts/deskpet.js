@@ -27,6 +27,7 @@
   const LIVE2D_CHANNEL = 'extory-deskpet-live2d'
   const LIVE2D_PAGE = 'dist/live2d/index.html'
   const DEFAULT_NAME = 'Live2D 桌宠'
+  const SIZE_PX = { sm: 96, md: 144, lg: 208, xl: 288, xxl: 384 }
 
   const DEFAULT_SETTINGS = {
     name: '',
@@ -111,7 +112,12 @@
   function normalizeSettings(raw) {
     const source = raw && typeof raw === 'object' ? raw : {}
     const size =
-      source.size === 'sm' || source.size === 'lg' ? source.size : 'md'
+      source.size === 'sm' ||
+      source.size === 'lg' ||
+      source.size === 'xl' ||
+      source.size === 'xxl'
+        ? source.size
+        : 'md'
     const siteMode =
       source.siteMode === 'allow' || source.siteMode === 'block'
         ? source.siteMode
@@ -308,8 +314,8 @@
     }
     .dp-live2d-frame {
       display: block;
-      height: 96px;
-      width: 72px;
+      height: var(--dp-size, 144px);
+      width: var(--dp-size, 144px);
       border: 0;
       background: transparent;
       pointer-events: none;
@@ -318,14 +324,6 @@
     }
     .dp-live2d-frame[hidden] {
       display: none;
-    }
-    .dp-root[data-size='sm'] .dp-live2d-frame {
-      height: 72px;
-      width: 54px;
-    }
-    .dp-root[data-size='lg'] .dp-live2d-frame {
-      height: 128px;
-      width: 96px;
     }
     @keyframes dp-bob {
       0%,
@@ -1068,6 +1066,10 @@
   function applyState() {
     if (!rootEl) return
     rootEl.dataset.size = state.settings.size
+    rootEl.style.setProperty(
+      '--dp-size',
+      `${SIZE_PX[state.settings.size] || SIZE_PX.md}px`,
+    )
     rootEl.dataset.idle = String(state.settings.allowIdle)
     rootEl.style.opacity = String(state.settings.opacity)
     if (!state.settings.allowBubble) hideBubble()

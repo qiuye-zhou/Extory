@@ -123,6 +123,8 @@ const SIZES: { id: DeskpetSize; label: string }[] = [
   { id: 'sm', label: '小' },
   { id: 'md', label: '中' },
   { id: 'lg', label: '大' },
+  { id: 'xl', label: '特大' },
+  { id: 'xxl', label: '超大' },
 ]
 
 onMounted(async () => {
