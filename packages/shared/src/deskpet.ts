@@ -20,18 +20,23 @@ export const DESKPET_SETTINGS_KEY = 'deskpet:settings'
 export const DESKPET_POSITION_KEY = 'deskpet:position'
 export const DESKPET_AI_KEY = 'deskpet:ai'
 
-export type DeskpetSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 export type DeskpetSiteMode = 'all' | 'allow' | 'block'
 
 export const DEFAULT_DESKPET_NAME = 'Live2D 桌宠'
 export const DEFAULT_DESKPET_LIVE2D_MODEL = 'hiyori'
+
+/** 桌宠显示尺寸（像素）范围与默认值 */
+export const DESKPET_MIN_SIZE_PX = 48
+export const DESKPET_MAX_SIZE_PX = 512
+export const DESKPET_DEFAULT_SIZE_PX = 144
 
 export interface DeskpetSettings {
   /** 自定义桌宠名称，留空时使用 DEFAULT_DESKPET_NAME */
   name: string
   /** Live2D 模型 ID（对应 assets/live2d/models/models.json 中的条目） */
   live2dModel: string
-  size: DeskpetSize
+  /** 桌宠显示高度（像素） */
+  sizePx: number
   opacity: number
   allowDrag: boolean
   allowIdle: boolean
@@ -56,7 +61,7 @@ export interface DeskpetAiConfig {
 export const DEFAULT_DESKPET_SETTINGS: DeskpetSettings = {
   name: '',
   live2dModel: DEFAULT_DESKPET_LIVE2D_MODEL,
-  size: 'md',
+  sizePx: DESKPET_DEFAULT_SIZE_PX,
   opacity: 1,
   allowDrag: true,
   allowIdle: true,
@@ -81,13 +86,21 @@ export const DEFAULT_DESKPET_AI_CONFIG: DeskpetAiConfig = {
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
 }
 
-/** 各尺寸档位对应的桌宠显示高度（px） */
-export const DESKPET_SIZE_PX: Record<DeskpetSize, number> = {
+/** 旧版尺寸档位到像素的映射，用于迁移历史设置 */
+const LEGACY_SIZE_PX: Record<string, number> = {
   sm: 96,
   md: 144,
   lg: 208,
   xl: 288,
   xxl: 384,
+}
+
+function clampSizePx(value: unknown, fallback: number): number {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return fallback
+  return Math.round(
+    Math.max(DESKPET_MIN_SIZE_PX, Math.min(DESKPET_MAX_SIZE_PX, num)),
+  )
 }
 
 function normalizeSites(raw: unknown): string[] {
@@ -124,13 +137,12 @@ function normalizeName(raw: unknown): string {
 export function normalizeDeskpetSettings(raw: unknown): DeskpetSettings {
   const source =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
-  const size: DeskpetSize =
-    source.size === 'sm' ||
-    source.size === 'lg' ||
-    source.size === 'xl' ||
-    source.size === 'xxl'
-      ? source.size
-      : 'md'
+  const sizePx = clampSizePx(
+    source.sizePx,
+    typeof source.size === 'string' && source.size in LEGACY_SIZE_PX
+      ? LEGACY_SIZE_PX[source.size]
+      : DESKPET_DEFAULT_SIZE_PX,
+  )
   const siteMode: DeskpetSiteMode =
     source.siteMode === 'allow' || source.siteMode === 'block'
       ? source.siteMode
@@ -147,7 +159,7 @@ export function normalizeDeskpetSettings(raw: unknown): DeskpetSettings {
   return {
     name: normalizeName(source),
     live2dModel,
-    size,
+    sizePx,
     opacity,
     allowDrag: source.allowDrag !== false,
     allowIdle: source.allowIdle !== false,

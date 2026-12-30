@@ -2,13 +2,13 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import webExtensionPolyfill from 'webextension-polyfill'
 import {
-  DESKPET_SIZE_PX,
   DEFAULT_DESKPET_SETTINGS,
+  DESKPET_MAX_SIZE_PX,
+  DESKPET_MIN_SIZE_PX,
   getDeskpetEnabled,
   getDeskpetSettings,
   setDeskpetEnabled,
   setDeskpetSettings,
-  type DeskpetSize,
 } from '@extory/shared'
 import { useTheme } from '@extory/shared/theme'
 import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
@@ -63,12 +63,9 @@ async function chooseModel() {
   }
 }
 
-async function chooseSize(size: DeskpetSize) {
-  if (settings.value.size === size) return
+async function saveSizePx() {
   try {
-    const next = { ...settings.value, size }
-    settings.value = next
-    await setDeskpetSettings(next)
+    await setDeskpetSettings({ ...settings.value })
   } catch (err) {
     showTip(err instanceof Error ? err.message : '保存失败')
   }
@@ -118,14 +115,6 @@ async function loadLive2dModels() {
     // ignore
   }
 }
-
-const SIZES: { id: DeskpetSize; label: string }[] = [
-  { id: 'sm', label: '小' },
-  { id: 'md', label: '中' },
-  { id: 'lg', label: '大' },
-  { id: 'xl', label: '特大' },
-  { id: 'xxl', label: '超大' },
-]
 
 onMounted(async () => {
   initTheme()
@@ -229,29 +218,25 @@ onUnmounted(() => {
       </div>
 
       <!-- 尺寸 -->
-      <div class="flex items-center justify-between gap-3">
-        <p class="text-[11px] font-medium text-gray-500 dark:text-gray-400">
-          显示尺寸
-        </p>
-        <div
-          class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 dark:border-gray-700 dark:bg-gray-800"
-        >
-          <button
-            v-for="size in SIZES"
-            :key="size.id"
-            type="button"
-            class="cursor-pointer rounded-md px-3 py-1 text-[11px] transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:focus-visible:ring-gray-100/70"
-            :class="
-              settings.size === size.id
-                ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
-                : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
-            "
-            :title="`${DESKPET_SIZE_PX[size.id]}px`"
-            @click="chooseSize(size.id)"
-          >
-            {{ size.label }}
-          </button>
+      <div>
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+            显示尺寸
+          </p>
+          <span class="text-[11px] text-gray-500 dark:text-gray-400">
+            {{ settings.sizePx }}px
+          </span>
         </div>
+        <input
+          type="range"
+          :min="DESKPET_MIN_SIZE_PX"
+          :max="DESKPET_MAX_SIZE_PX"
+          step="4"
+          v-model.number="settings.sizePx"
+          aria-label="桌宠显示尺寸（像素）"
+          class="mt-1.5 w-full accent-gray-900 dark:accent-gray-100"
+          @change="saveSizePx"
+        />
       </div>
 
       <button

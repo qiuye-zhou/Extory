@@ -6,7 +6,8 @@ import {
   DEFAULT_DESKPET_NAME,
   DEFAULT_DESKPET_POSITION,
   DEFAULT_DESKPET_SETTINGS,
-  DESKPET_SIZE_PX,
+  DESKPET_MAX_SIZE_PX,
+  DESKPET_MIN_SIZE_PX,
   getDeskpetAiConfig,
   getDeskpetEnabled,
   getDeskpetSettings,
@@ -17,7 +18,6 @@ import {
   type DeskpetAiConfig,
   type DeskpetSettings,
   type DeskpetSiteMode,
-  type DeskpetSize,
 } from '@extory/shared'
 import { useTheme } from '@extory/shared/theme'
 import ThemeToggle from '@extory/shared/ui/ThemeToggle.vue'
@@ -61,14 +61,6 @@ const SITE_MODES: {
   { id: 'all', label: '所有网页', desc: '在所有可注入的网页显示桌宠' },
   { id: 'allow', label: '仅白名单', desc: '只在下方列出的网站显示' },
   { id: 'block', label: '黑名单', desc: '在下方列出的网站不显示' },
-]
-
-const SIZES: { id: DeskpetSize; label: string }[] = [
-  { id: 'sm', label: '小' },
-  { id: 'md', label: '中' },
-  { id: 'lg', label: '大' },
-  { id: 'xl', label: '特大' },
-  { id: 'xxl', label: '超大' },
 ]
 
 const sitePlaceholder = computed(() =>
@@ -160,9 +152,7 @@ async function saveLive2dModel() {
   showToast('Live2D 模型已切换')
 }
 
-async function chooseSize(size: DeskpetSize) {
-  if (settings.value.size === size) return
-  settings.value.size = size
+async function saveSizePx() {
   await persistSettings()
 }
 
@@ -413,31 +403,26 @@ onUnmounted(() => {
           <h2 class="text-sm font-semibold">外观与行为</h2>
 
           <div class="mt-4 space-y-4">
-            <div class="flex items-center justify-between gap-4">
-              <div>
+            <div>
+              <div class="flex items-center justify-between">
                 <p class="text-xs font-medium">显示尺寸</p>
-                <p class="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                  当前高度 {{ DESKPET_SIZE_PX[settings.size] }}px
-                </p>
+                <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                  {{ settings.sizePx }}px
+                </span>
               </div>
-              <div
-                class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 dark:border-gray-700 dark:bg-gray-800"
-              >
-                <button
-                  v-for="size in SIZES"
-                  :key="size.id"
-                  type="button"
-                  class="cursor-pointer rounded-md px-3 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/70 focus-visible:outline-none dark:focus-visible:ring-gray-100/70"
-                  :class="
-                    settings.size === size.id
-                      ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
-                      : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
-                  "
-                  @click="chooseSize(size.id)"
-                >
-                  {{ size.label }}
-                </button>
-              </div>
+              <input
+                type="range"
+                :min="DESKPET_MIN_SIZE_PX"
+                :max="DESKPET_MAX_SIZE_PX"
+                step="4"
+                v-model.number="settings.sizePx"
+                aria-label="桌宠显示尺寸（像素）"
+                class="mt-2 w-full accent-gray-900 dark:accent-gray-100"
+                @change="saveSizePx"
+              />
+              <p class="mt-1 text-[11px] text-gray-400">
+                拖动调整桌宠显示高度（{{ DESKPET_MIN_SIZE_PX }}–{{ DESKPET_MAX_SIZE_PX }}px）
+              </p>
             </div>
 
             <div>

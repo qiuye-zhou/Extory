@@ -27,12 +27,15 @@
   const LIVE2D_CHANNEL = 'extory-deskpet-live2d'
   const LIVE2D_PAGE = 'dist/live2d/index.html'
   const DEFAULT_NAME = 'Live2D 桌宠'
-  const SIZE_PX = { sm: 96, md: 144, lg: 208, xl: 288, xxl: 384 }
+  const MIN_SIZE_PX = 48
+  const MAX_SIZE_PX = 512
+  const DEFAULT_SIZE_PX = 144
+  const LEGACY_SIZE_PX = { sm: 96, md: 144, lg: 208, xl: 288, xxl: 384 }
 
   const DEFAULT_SETTINGS = {
     name: '',
     live2dModel: 'hiyori',
-    size: 'md',
+    sizePx: DEFAULT_SIZE_PX,
     opacity: 1,
     allowDrag: true,
     allowIdle: true,
@@ -111,13 +114,16 @@
 
   function normalizeSettings(raw) {
     const source = raw && typeof raw === 'object' ? raw : {}
-    const size =
-      source.size === 'sm' ||
-      source.size === 'lg' ||
-      source.size === 'xl' ||
-      source.size === 'xxl'
-        ? source.size
-        : 'md'
+    const legacySizePx =
+      typeof source.size === 'string' && source.size in LEGACY_SIZE_PX
+        ? LEGACY_SIZE_PX[source.size]
+        : DEFAULT_SIZE_PX
+    const sizeNum = Number(source.sizePx)
+    const sizePx = Number.isFinite(sizeNum)
+      ? Math.round(
+          Math.max(MIN_SIZE_PX, Math.min(MAX_SIZE_PX, sizeNum)),
+        )
+      : legacySizePx
     const siteMode =
       source.siteMode === 'allow' || source.siteMode === 'block'
         ? source.siteMode
@@ -133,7 +139,7 @@
     return {
       name: normalizeName(source),
       live2dModel,
-      size,
+      sizePx,
       opacity,
       allowDrag: source.allowDrag !== false,
       allowIdle: source.allowIdle !== false,
@@ -573,7 +579,6 @@
 
     rootEl = createEl('div', 'dp-root')
     rootEl.dataset.visible = 'false'
-    rootEl.dataset.size = state.settings.size
     rootEl.dataset.idle = String(state.settings.allowIdle)
 
     // 对话面板
@@ -1065,11 +1070,7 @@
 
   function applyState() {
     if (!rootEl) return
-    rootEl.dataset.size = state.settings.size
-    rootEl.style.setProperty(
-      '--dp-size',
-      `${SIZE_PX[state.settings.size] || SIZE_PX.md}px`,
-    )
+    rootEl.style.setProperty('--dp-size', `${state.settings.sizePx}px`)
     rootEl.dataset.idle = String(state.settings.allowIdle)
     rootEl.style.opacity = String(state.settings.opacity)
     if (!state.settings.allowBubble) hideBubble()
